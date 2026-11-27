@@ -10,7 +10,7 @@
    KONFIGURASI — isi GAS_URL dengan URL deploy Google Apps Script
    ketika backend sudah siap. Biarkan kosong untuk mode offline.
    ════════════════════════════════════════════════════════════════ */
-const GAS_URL = ''; // contoh: 'https://script.google.com/macros/s/xxx/exec'
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxa3KndfRhtgyD00Y3hWq8PuZTdn9-pHb31zR4x1WrxFhN-xQX2sJJybbxWLFZVpDKz/exec'; // contoh: 'https://script.google.com/macros/s/xxx/exec'
 
 /* ════════════════════════════════════════════════════════════════
    STORAGE HELPERS
@@ -190,40 +190,75 @@ const MockAdapter = {
    GAS ADAPTER — operasi via fetch ke Google Apps Script
    ════════════════════════════════════════════════════════════════ */
 const GasAdapter = {
+  _cfgCache: null,
+
+  _getPins() {
+    return {
+      pin_grup: this._cfgCache?.pin_grup || sessionStorage.getItem('cat_pin_grup') || '',
+      pin_admin: this._cfgCache?.pin_admin || sessionStorage.getItem('cat_pin_admin') || ''
+    };
+  },
+
   async _call(action, payload = {}) {
-    const url = `${GAS_URL}?action=${action}`;
+    if (action !== 'getGroupConfig' && !this._getPins().pin_grup) {
+      await this.getGroupConfig();
+    }
+    const pins = this._getPins();
+    const body = {
+      action,
+      auth_pin_grup: pins.pin_grup,
+      auth_pin_admin: pins.pin_admin,
+      ...payload
+    };
     try {
-      const res = await fetch(url, {
+      const res = await fetch(GAS_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const json = await res.json();
+      if (json && json.ok === false) {
+        throw new Error(json.error || `GAS error pada ${action}`);
+      }
+      return json && json.data !== undefined ? json.data : json;
     } catch (err) {
-      console.error('[GAS] fetch error:', err);
+      console.error(`[GAS] ${action} error:`, err);
       throw err;
     }
   },
 
-  async getGroupConfig()          { return this._call('getGroupConfig'); },
-  async saveGroupConfig(c)        { return this._call('saveGroupConfig', c); },
-  async getPackages()             { return this._call('getPackages'); },
-  async savePackage(p)            { return this._call('savePackage', p); },
-  async togglePackageStatus(id,s) { return this._call('togglePackageStatus', {id, status: s}); },
-  async getQuestions(f)           { return this._call('getQuestions', f); },
-  async saveQuestion(q)           { return this._call('saveQuestion', q); },
-  async bulkImportQuestions(arr)  { return this._call('bulkImportQuestions', {questions: arr}); },
-  async saveSession(s)            { return this._call('saveSession', s); },
-  async getSession(pid, u)        { return this._call('getSession', {pkg_id: pid, user: u}); },
-  async clearSession(pid, u)      { return this._call('clearSession', {pkg_id: pid, user: u}); },
-  async saveResult(r)             { return this._call('saveResult', r); },
-  async getResults(u)             { return this._call('getResults', {user: u}); },
-  async getAllResultsForLeaderboard(pid) { return this._call('getLeaderboard', {pkg_id: pid}); },
-  async getBrankas(u)             { return this._call('getBrankas', {user: u}); },
-  async saveBrankas(u, b)         { return this._call('saveBrankas', {user: u, brankas: b}); },
-  async addToBrankas(u, qid, t)   { return this._call('addToBrankas', {user: u, questionId: qid, type: t}); },
-  async removeFromBrankas(u, qid, t) { return this._call('removeFromBrankas', {user: u, questionId: qid, type: t}); }
+  async getGroupConfig() {
+    const cfg = await this._call('getGroupConfig');
+    this._cfgCache = cfg;
+    if (cfg?.pin_grup) sessionStorage.setItem('cat_pin_grup', cfg.pin_grup);
+    if (cfg?.pin_admin) sessionStorage.setItem('cat_pin_admin', cfg.pin_admin);
+    return cfg;
+  },
+  async saveGroupConfig(c) {
+    const res = await this._call('saveGroupConfig', c);
+    this._cfgCache = { ...(this._cfgCache || {}), ...c };
+    if (c?.pin_grup) sessionStorage.setItem('cat_pin_grup', c.pin_grup);
+    if (c?.pin_admin) sessionStorage.setItem('cat_pin_admin', c.pin_admin);
+    return res;
+  },
+  async getPackages()                       { return this._call('getPackages'); },
+  async savePackage(p)                      { return this._call('savePackage', p); },
+  async togglePackageStatus(id, status)     { return this._call('togglePackageStatus', { id, status }); },
+  async getQuestions(filter = {})           { return this._call('getQuestions', filter || {}); },
+  async saveQuestion(q)                     { return this._call('saveQuestion', { question: q }); },
+  async bulkImportQuestions(questions)      { return this._call('bulkImportQuestions', { questions }); },
+  async saveSession(s)                      { return this._call('saveSession', s); },
+  async getSession(pkg_id, user)            { return this._call('getSession', { pkg_id, user }); },
+  async clearSession(pkg_id, user)          { return this._call('clearSession', { pkg_id, user }); },
+  async saveResult(r)                       { return this._call('saveResult', r); },
+  async getResults(user)                    { return this._call('getResults', { user }); },
+  async getAllResultsForLeaderboard(pkg_id) { return this._call('getLeaderboard', { pkg_id }); },
+  async getBrankas(user)                    { return this._call('getBrankas', { user }); },
+  async saveBrankas(user, brankas)          { return this._call('saveBrankas', { user, brankas }); },
+  async addToBrankas(user, questionId, type = 'salah') { return this._call('addToBrankas', { user, questionId, type }); },
+  async removeFromBrankas(user, questionId, type)      { return this._call('removeFromBrankas', { user, questionId, type }); }
 };
 
 /* ════════════════════════════════════════════════════════════════
