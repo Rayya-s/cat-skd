@@ -112,29 +112,37 @@ const Utils = {
 
   /** Acak opsi A-E per soal sambil menjaga pemetaan kunci/bobot */
   shuffleOptions(q) {
-    const keys   = Object.keys(q.opsi);
-    const shuffled = Utils.shuffle(keys);
-    const newOpsi  = {};
-    const mapping  = {}; // kunci_lama → kunci_baru
+    // 1. Bangun peta bobot dari kunci_tkp (posisi 0=A, 1=B, ...) ke key opsi saat ini
+    const opsiOrder = ['A','B','C','D','E'];
+    const weightMap = {}; // key (A/B/C/D/E) → bobot
+    opsiOrder.forEach((k, i) => {
+      weightMap[k] = q.kunci_tkp ? parseInt(q.kunci_tkp[i]) || 0 : 0;
+    });
+
+    // 2. Kumpulkan key yang benar-benar ada di q.opsi (urutan kanonik A..E)
+    const keys = opsiOrder.filter(k => q.opsi[k] != null);
+    const shuffled = Utils.shuffle([...keys]); // copy agar array asli tak termutasi
+
+    // 3. Acak opsi & bangun mapping oldKey → newKey
+    const newOpsi = {};
+    const mapping = {}; // oldKey → newKey
     shuffled.forEach((oldKey, i) => {
       const newKey = String.fromCharCode(65 + i); // A, B, C, ...
       newOpsi[newKey] = q.opsi[oldKey];
       mapping[oldKey] = newKey;
     });
+
+    // 4. Susun ulang kunci_tkp: bobot mengikuti TEKS opsi (via mapping)
+    let newKunciTkp = '';
+    opsiOrder.forEach(newKey => {
+      // cari oldKey yang sekarang berada di posisi newKey
+      const oldKey = Object.keys(mapping).find(ok => mapping[ok] === newKey);
+      newKunciTkp += (oldKey ? weightMap[oldKey] : 0).toString();
+    });
+
     const newQ = { ...q, opsi: newOpsi, _optionMap: mapping };
     if (q.kunci)     newQ.kunci     = mapping[q.kunci];
-    if (q.kunci_tkp) {
-      // Susun ulang kunci_tkp sesuai mapping
-      const opsiOrder = ['A','B','C','D','E'];
-      const weights   = {};
-      opsiOrder.forEach((k,i) => { weights[k] = parseInt(q.kunci_tkp[i]) || 0; });
-      let newKunciTkp = '';
-      opsiOrder.forEach(newKey => {
-        const oldKey = Object.keys(mapping).find(ok => mapping[ok] === newKey);
-        newKunciTkp += (oldKey ? weights[oldKey] : 0).toString();
-      });
-      newQ.kunci_tkp = newKunciTkp;
-    }
+    if (q.kunci_tkp) newQ.kunci_tkp = newKunciTkp;
     return newQ;
   },
 
@@ -142,6 +150,59 @@ const Utils = {
   nl2br(str) {
     return Utils.escHtml(str).replace(/\n/g,'<br>');
   }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   ICON SYSTEM — SVG inline tipis (gaya Lucide/Heroicons)
+   ════════════════════════════════════════════════════════════════ */
+const ICONS = {
+  target: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  users: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  lock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  userPlus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>',
+  sun: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  moon: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  logout: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  chevronLeft: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevronRight: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  chevronDown: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+  flag: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  star: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  starOutline: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  clock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  play: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  refresh: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9c-2.52 0-4.93-1-6.74-2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9c2.52 0 4.93-1 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>',
+  book: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  archive: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+  trophy: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.98.98H4.98c-.51 0-.98-.43-.98-.98V14.66"/><path d="M14 14.66V17c0 .55.47.98.98.98h9.02c.51 0 .98-.43.98-.98V14.66"/></svg>',
+  zap: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  settings: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  x: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  alertTriangle: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  fileText: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>',
+  trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>',
+  edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  upload: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  download: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  menu: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+  chevronUp: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+  activity: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  award: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-4 5 4L15.79 13.88"/></svg>',
+  shield: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  eye: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+  minus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  plus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  arrowLeft: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  arrowRight: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  filter: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+  grid: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  home: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  clipboard: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
+  lightbulb: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12.5V11c0-2.5-2-4.5-4.5-4.5S9 8.5 9 11v1.5"/><path d="M12 18a3 3 0 0 0 3-3v-2.5"/><path d="M12 2a3 3 0 0 1 3 3v2.5"/><circle cx="12" cy="12" r="2"/></svg>',
+  chevronsLeft: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>',
+  chevronsRight: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>'
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -226,7 +287,15 @@ const ExamEngine = {
     const ordered = session.question_order
       .map(id => qs.find(q => q.id === id))
       .filter(Boolean)
-      .map(q => Utils.shuffleOptions(q)); // acak ulang opsi (kunci sudah disimpan di jawaban)
+      .map(q => {
+        // Jika sesi sudah punya jawaban (sess.answers), JANGAN acak ulang opsi
+        // karena huruf jawaban (A-E) sudah terikat ke teks opsi saat jawab
+        // Hanya acak jika belum ada jawaban (first load resume tanpa answer)
+        if (session.answers && Object.keys(session.answers).length > 0) {
+          return q;
+        }
+        return Utils.shuffleOptions(q);
+      });
     State.set('examQuestions', ordered);
     State.set('examCurrentIdx', 0);
     State.set('examSecondsLeft', session.seconds_left || 0);
@@ -328,6 +397,9 @@ const ExamEngine = {
     if (secs <= 0) {
       secs = 0;
       State.set('examSecondsLeft', 0);
+      // Update display one last time
+      const el = document.getElementById('exam-timer');
+      if (el) el.textContent = Utils.formatTime(0);
       this.finishExam(true);
       return;
     }
@@ -336,7 +408,9 @@ const ExamEngine = {
     const el = document.getElementById('exam-timer');
     if (el) {
       el.textContent = Utils.formatTime(secs);
-      if (secs <= 300) el.classList.add('text-red-500','animate-pulse');
+      // Use CSS variable-based critical class instead of Tailwind
+      if (secs <= 300) el.classList.add('timer-critical');
+      else el.classList.remove('timer-critical');
     }
     // Auto-save setiap 30 detik
     if (secs % 30 === 0) this._saveSession();
@@ -344,6 +418,8 @@ const ExamEngine = {
 
   startTimer() {
     this.stopTimer();
+    // Immediately tick once to ensure display is correct
+    this.tick();
     const id = setInterval(() => ExamEngine.tick(), 1000);
     State.set('examTimer', id);
   },
@@ -475,230 +551,218 @@ const Screens = {
   },
 
   /* ─────────────────── LAYAR 1: GATE ─────────────────── */
-  async renderGate() {
-    ExamEngine.stopTimer();
-    const cfg = await API.getGroupConfig();
-    State.set('groupConfig', cfg);
+    async renderGate() {
+      ExamEngine.stopTimer();
+      const cfg = await API.getGroupConfig();
+      State.set('groupConfig', cfg);
 
-    this._html(`
-      <div class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-blue-900 flex items-center justify-center p-4">
-        <div class="w-full max-w-md">
-          <!-- Logo & Title -->
-          <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-2xl mb-4 backdrop-blur-sm border border-white/20">
-              <span class="text-4xl">🎯</span>
+      this._html(`
+        <div class="gate-screen">
+          <div class="gate-card">
+            <div class="gate-header">
+              <div class="gate-icon">
+                ${ICONS.target}
+              </div>
+              <h1 class="gate-title">${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
+              <p class="gate-subtitle">Try Out & Latihan SKD CPNS 2026</p>
             </div>
-            <h1 class="text-3xl font-bold text-white">${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
-            <p class="text-indigo-200 mt-1">Try Out &amp; Latihan SKD CPNS 2026</p>
-          </div>
 
-          <!-- PIN Card -->
-          <div class="bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 p-6 mb-4" id="gate-pin-card">
-            <h2 class="text-white font-semibold text-lg mb-4 text-center">🔐 Masukkan PIN Grup</h2>
-            <input id="gate-pin-input" type="password" maxlength="12"
-              placeholder="PIN Grup..."
-              class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/30 text-white placeholder-white/40 text-center text-2xl tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-400">
-            <p id="gate-pin-error" class="text-red-300 text-sm text-center mt-2 hidden">PIN salah. Coba lagi!</p>
-            <button onclick="GateController.verifyPin()"
-              class="mt-4 w-full py-3 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold rounded-xl transition-all active:scale-95">
-              Masuk →
-            </button>
-            <p class="text-white/40 text-xs text-center mt-3">Hubungi koordinator untuk PIN grup</p>
-          </div>
+            <!-- PIN Card -->
+            <div class="gate-form" id="gate-pin-card">
+              <h2 class="gate-label">${ICONS.lock} Masukkan PIN Grup</h2>
+              <div class="gate-input-group">
+                <input id="gate-pin-input" type="password" maxlength="12"
+                  placeholder="PIN Grup..."
+                  class="gate-input"
+                  autocomplete="off">
+                <p id="gate-pin-error" class="gate-error hidden">${ICONS.alertTriangle} PIN salah. Coba lagi!</p>
+              </div>
+              <button onclick="GateController.verifyPin()" class="btn btn-primary btn-lg gate-btn w-full">
+                Masuk ${ICONS.chevronRight}
+              </button>
+              <p class="text-center text-sm" style="color: var(--text-muted);">Hubungi koordinator untuk PIN grup</p>
+            </div>
 
-          <!-- Peserta Card (hidden by default) -->
-          <div class="bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 p-6 hidden" id="gate-user-card">
-            <h2 class="text-white font-semibold text-lg mb-4">👥 Pilih Namamu</h2>
-            <div id="gate-user-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
-            <div class="mt-4 pt-4 border-t border-white/20">
-              <p class="text-white/60 text-sm mb-2">Atau tambahkan nama baru:</p>
-              <div class="flex gap-2">
-                <input id="gate-new-name" type="text" maxlength="40" placeholder="Nama panggilanmu..."
-                  class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/30 text-white placeholder-white/40 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                <button onclick="GateController.addName()"
-                  class="px-4 py-2 bg-green-500 hover:bg-green-400 text-white rounded-xl text-sm font-medium transition-all">
-                  + Tambah
-                </button>
+            <!-- Peserta Card (hidden by default) -->
+            <div class="gate-form hidden" id="gate-user-card">
+              <h2 class="gate-label">${ICONS.users} Pilih Namamu</h2>
+              <div id="gate-user-list" class="gate-user-list"></div>
+              <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+                <p class="text-sm" style="color: var(--text-muted); margin-bottom: 0.75rem;">Atau tambahkan nama baru:</p>
+                <div style="display: flex; gap: 0.5rem;">
+                  <input id="gate-new-name" type="text" maxlength="40" placeholder="Nama panggilanmu..."
+                    class="input flex-1">
+                  <button onclick="GateController.addName()"
+                    class="btn btn-primary">
+                    ${ICONS.plus} Tambah
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    `);
+      `);
 
-    // Shortcut Enter
-    document.getElementById('gate-pin-input')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') GateController.verifyPin();
-    });
-    document.getElementById('gate-new-name')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') GateController.addName();
-    });
+      // Shortcut Enter
+      document.getElementById('gate-pin-input')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') GateController.verifyPin();
+      });
+      document.getElementById('gate-new-name')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') GateController.addName();
+      });
 
-    // Jika sudah ada sesi aktif, langsung ke dashboard
-    const savedUser = LS.get('cat_active_user');
-    if (savedUser) {
-      State.set('activeUser', savedUser);
-      Router.navigate('/dashboard');
-    }
-  },
+      // Jika sudah ada sesi aktif, langsung ke dashboard
+      const savedUser = LS.get('cat_active_user');
+      if (savedUser) {
+        State.set('activeUser', savedUser);
+        Router.navigate('/dashboard');
+      }
+    },
 
   /* ─────────────────── LAYAR 2: DASHBOARD ─────────────────── */
-  async renderDashboard() {
-    ExamEngine.stopTimer();
-    const user     = State.get('activeUser');
-    if (!user) { Router.navigate('/gate'); return; }
+    async renderDashboard() {
+      ExamEngine.stopTimer();
+      const user     = State.get('activeUser');
+      if (!user) { Router.navigate('/gate'); return; }
 
-    const pkgs     = await API.getPackages();
-    State.set('packages', pkgs);
-    const activePkg= pkgs.find(p => p.status === 'AKTIF');
-    const brankas  = await API.getBrankas(user);
-    State.set('brankasData', brankas);
-    const allQs    = await API.getQuestions({});
-    const subMateris = [...new Set(allQs.map(q => q.sub_materi))].sort();
-    const bloks    = ['TWK','TIU','TKP'];
+      const pkgs     = await API.getPackages();
+      State.set('packages', pkgs);
+      const activePkg= pkgs.find(p => p.status === 'AKTIF');
+      const brankas  = await API.getBrankas(user);
+      State.set('brankasData', brankas);
+      const allQs    = await API.getQuestions({});
+      const subMateris = [...new Set(allQs.map(q => q.sub_materi))].sort();
+      const bloks    = ['TWK','TIU','TKP'];
 
-    // Cek apakah ada sesi tersimpan untuk paket aktif
-    const savedSession = activePkg ? await API.getSession(activePkg.id, user) : null;
+      // Cek apakah ada sesi tersimpan untuk paket aktif
+      const savedSession = activePkg ? await API.getSession(activePkg.id, user) : null;
 
-    this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <!-- Top Bar -->
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="text-2xl">🎯</span>
-              <div>
-                <h1 class="font-bold text-gray-900 dark:text-white">${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Halo, <strong>${Utils.escHtml(user)}</strong></p>
+      this._html(`
+        <div class="min-h-screen bg-canvas">
+          <!-- Dashboard Header -->
+          <header class="dashboard-header">
+            <div class="dashboard-header-inner">
+              <div class="dashboard-brand">
+                <div class="dashboard-brand-icon">
+                  ${ICONS.target}
+                </div>
+                <div>
+                  <h1 class="dashboard-brand-name">${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
+                  <p class="dashboard-brand-user">Halo, <strong>${Utils.escHtml(user)}</strong></p>
+                </div>
+              </div>
+              <div class="dashboard-actions">
+                <button onclick="AppController.toggleDark()" title="Toggle Dark Mode"
+                  class="btn btn-ghost icon-md" aria-label="Toggle Dark Mode">
+                  ${State.get('darkMode') ? ICONS.sun : ICONS.moon}
+                </button>
+                <button onclick="AppController.logout()" class="btn btn-ghost icon-md" aria-label="Keluar">
+                  ${ICONS.logout}
+                </button>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="AppController.toggleDark()" title="Toggle Dark Mode"
-                class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300">
-                <span id="dark-icon">${State.get('darkMode') ? '☀️' : '🌙'}</span>
-              </button>
-              <button onclick="AppController.logout()"
-                class="px-3 py-1.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-gray-700 rounded-lg font-medium">
-                Keluar
-              </button>
-            </div>
-          </div>
-        </header>
+          </header>
 
-        <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
-          <!-- SIMULASI CAT SECTION -->
-          <section>
-            <h2 class="text-lg font-bold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
-              <span>📋</span> Simulasi CAT Mingguan
-            </h2>
-            ${activePkg ? `
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-              <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <span class="inline-block px-2.5 py-1 bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 text-xs font-semibold rounded-full mb-2">● AKTIF</span>
-                  <h3 class="font-bold text-gray-900 dark:text-white text-lg">${Utils.escHtml(activePkg.judul)}</h3>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    ${activePkg.total_soal} soal
-                    <span class="mx-1">·</span>
-                    TWK ${activePkg.twk_count} · TIU ${activePkg.tiu_count} · TKP ${activePkg.tkp_count}
-                    <span class="mx-1">·</span>
-                    ${activePkg.durasi_menit} menit
-                  </p>
-                  ${savedSession ? `<p class="text-xs text-orange-500 mt-1">⚠️ Sesi belum selesai – ${Utils.formatTime(savedSession.seconds_left || 0)} tersisa</p>` : ''}
+          <main class="dashboard-main">
+            <!-- Left Column: Active Package + Drill -->
+            <div class="dashboard-section">
+              <!-- SIMULASI CAT SECTION -->
+              <section class="dashboard-card active-package-card">
+                <div class="section-header">
+                  <h2 class="section-title">${ICONS.clipboard} Simulasi CAT Mingguan</h2>
                 </div>
-                <div class="flex flex-col gap-2 min-w-[140px]">
+                ${activePkg ? `
+                <span class="active-badge">${ICONS.zap} AKTIF</span>
+                <h3 class="package-title">${Utils.escHtml(activePkg.judul)}</h3>
+                <div class="package-meta">
+                  <span>${ICONS.fileText} ${activePkg.total_soal} soal</span>
+                  <span>TWK ${activePkg.twk_count} · TIU ${activePkg.tiu_count} · TKP ${activePkg.tkp_count}</span>
+                  <span>${ICONS.clock} ${activePkg.durasi_menit} menit</span>
+                </div>
+                ${savedSession ? `
+                <p class="session-warning">${ICONS.alertTriangle} Sesi belum selesai – ${Utils.formatTime(savedSession.seconds_left || 0)} tersisa</p>
+                ` : ''}
+                <div class="package-actions">
                   ${savedSession
-                    ? `<button onclick="DashController.resumeExam()" class="px-4 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-semibold rounded-xl text-sm transition-all active:scale-95">▶ Lanjutkan</button>
-                       <button onclick="DashController.startFreshExam()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl text-sm transition-all">🔄 Mulai Baru</button>`
-                    : `<button onclick="DashController.startFreshExam()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-all active:scale-95">🚀 Mulai Ujian</button>`
+                    ? `<button onclick="DashController.resumeExam()" class="btn btn-primary btn-lg">${ICONS.play} Lanjutkan</button>
+                       <button onclick="DashController.startFreshExam()" class="btn btn-secondary btn-lg">${ICONS.refresh} Mulai Baru</button>`
+                    : `<button onclick="DashController.startFreshExam()" class="btn btn-primary btn-lg">${ICONS.play} Mulai Ujian</button>`
                   }
                 </div>
+                ` : `
+                <div class="empty-state">
+                  <div class="empty-icon">${ICONS.archive}</div>
+                  <h3 class="empty-title">Belum Ada Paket Aktif</h3>
+                  <p class="empty-desc">Admin belum mempublikasikan paket ujian minggu ini. Silakan hubungi koordinator grup.</p>
+                </div>
+                `}
+              </section>
+
+              <!-- LATIHAN FOKUS SECTION -->
+              <section class="dashboard-card">
+                <div class="section-header">
+                  <h2 class="section-title">${ICONS.zap} Latihan Fokus (Mini Drill)</h2>
+                </div>
+                <div class="drill-form">
+                  <div class="drill-form-group">
+                    <label class="drill-form-label" for="drill-blok">Kategori</label>
+                    <select id="drill-blok" onchange="DashController.updateSubMateris()" class="input drill-select">
+                      <option value="">Semua</option>
+                      ${bloks.map(b => `<option value="${b}">${b}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="drill-form-group">
+                    <label class="drill-form-label" for="drill-submateri">Sub Materi</label>
+                    <select id="drill-submateri" class="input drill-select">
+                      <option value="">Semua</option>
+                      ${subMateris.map(sm => `<option value="${Utils.escHtml(sm)}">${Utils.escHtml(sm)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="drill-form-group">
+                    <label class="drill-form-label" for="drill-count">Jumlah Soal</label>
+                    <select id="drill-count" class="input drill-select">
+                      ${[5,10,15,20].map(n => `<option value="${n}">${n} soal</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <button onclick="DashController.startDrill()" class="btn btn-primary w-full sm:w-auto mt-2">
+                  ${ICONS.zap} Mulai Latihan Fokus
+                </button>
+              </section>
+            </div>
+
+            <!-- Right Column: Feature Cards -->
+            <aside class="dashboard-section">
+              <h2 class="section-title" style="font-size: 1rem; margin-bottom: 0.75rem;">Fitur Pendukung</h2>
+              <div class="feature-grid">
+                <a href="#/brankas" class="feature-card" onclick="event.preventDefault(); Router.navigate('/brankas')">
+                  <div class="feature-icon brankas">${ICONS.flag}</div>
+                  <h3 class="feature-title">Brankas Soal</h3>
+                  <p class="feature-desc">Soal salah & bookmark tersimpan</p>
+                  <div class="feature-count">
+                    <span style="color: var(--status-err);">${ICONS.x} ${brankas.salah.length} salah</span>
+                    <span style="color: var(--status-warn);">${ICONS.star} ${brankas.bookmark.length} simpan</span>
+                  </div>
+                </a>
+                <a href="#/arsip" class="feature-card" onclick="event.preventDefault(); Router.navigate('/arsip')">
+                  <div class="feature-icon arsip">${ICONS.book}</div>
+                  <h3 class="feature-title">Arsip Paket</h3>
+                  <p class="feature-desc">Riwayat ujian & rekap nilai</p>
+                  <p class="feature-count">${pkgs.filter(p=>p.status==='ARSIP').length} paket diarsipkan</p>
+                </a>
+                <a href="#/leaderboard" class="feature-card" onclick="event.preventDefault(); Router.navigate('/leaderboard')">
+                  <div class="feature-icon leaderboard">${ICONS.trophy}</div>
+                  <h3 class="feature-title">Leaderboard Grup</h3>
+                  <p class="feature-desc">Peringkat nilai terbaik grup</p>
+                </a>
               </div>
-            </div>
-            ` : `
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 text-center">
-              <span class="text-4xl block mb-2">📭</span>
-              <p class="text-gray-500 dark:text-gray-400">Belum ada paket ujian aktif minggu ini.</p>
-            </div>
-            `}
-          </section>
+            </aside>
+          </main>
+        </div>
+      `);
 
-          <!-- LATIHAN FOKUS SECTION -->
-          <section>
-            <h2 class="text-lg font-bold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
-              <span>⚡</span> Latihan Fokus (Mini Drill)
-            </h2>
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-                <!-- Filter Kategori -->
-                <div>
-                  <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Kategori</label>
-                  <select id="drill-blok" onchange="DashController.updateSubMateris()"
-                    class="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
-                    <option value="">Semua</option>
-                    ${bloks.map(b => `<option value="${b}">${b}</option>`).join('')}
-                  </select>
-                </div>
-                <!-- Filter Sub Materi -->
-                <div>
-                  <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Sub Materi</label>
-                  <select id="drill-submateri"
-                    class="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
-                    <option value="">Semua</option>
-                    ${subMateris.map(sm => `<option value="${Utils.escHtml(sm)}">${Utils.escHtml(sm)}</option>`).join('')}
-                  </select>
-                </div>
-                <!-- Jumlah Soal -->
-                <div>
-                  <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Jumlah Soal</label>
-                  <select id="drill-count"
-                    class="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
-                    ${[5,10,15,20].map(n => `<option value="${n}">${n} soal</option>`).join('')}
-                  </select>
-                </div>
-              </div>
-              <button onclick="DashController.startDrill()"
-                class="w-full sm:w-auto px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-xl text-sm transition-all active:scale-95">
-                ⚡ Mulai Latihan Fokus
-              </button>
-            </div>
-          </section>
-
-          <!-- FITUR PENDUKUNG -->
-          <section>
-            <h2 class="text-lg font-bold text-gray-800 dark:text-white mb-3">🗂️ Fitur Pendukung</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <button onclick="Router.navigate('/brankas')"
-                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-all group">
-                <div class="text-3xl mb-2">🔖</div>
-                <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Brankas Soal</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Soal salah &amp; bookmark tersimpan</p>
-                <div class="mt-2 flex gap-3 text-xs">
-                  <span class="text-red-500 font-medium">❌ ${brankas.salah.length} salah</span>
-                  <span class="text-yellow-500 font-medium">⭐ ${brankas.bookmark.length} simpan</span>
-                </div>
-              </button>
-              <button onclick="Router.navigate('/arsip')"
-                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-all group">
-                <div class="text-3xl mb-2">📚</div>
-                <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Arsip Paket</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Riwayat ujian &amp; rekap nilai</p>
-                <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">${pkgs.filter(p=>p.status==='ARSIP').length} paket diarsipkan</p>
-              </button>
-              <button onclick="Router.navigate('/leaderboard')"
-                class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-all group">
-                <div class="text-3xl mb-2">🏆</div>
-                <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Leaderboard Grup</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Peringkat nilai terbaik grup</p>
-              </button>
-            </div>
-          </section>
-        </main>
-      </div>
-    `);
-
-    this._applyDarkMode();
-  },
+      this._applyDarkMode();
+    },
 
   /* ─────────────────── LAYAR 3: EXAM ─────────────────── */
   renderExam() {
@@ -706,59 +770,83 @@ const Screens = {
     const sess = State.get('currentSession');
     if (!qs?.length || !sess) { Router.navigate('/dashboard'); return; }
 
+    const pkg = State.get('currentPkg');
+    const blokNames = { TWK: 'TWK', TIU: 'TIU', TKP: 'TKP' };
+
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col" id="exam-root">
+      <div id="exam-root">
         <!-- Exam Header -->
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-medium text-gray-500 dark:text-gray-400">📋 ${Utils.escHtml(State.get('currentPkg')?.judul || 'Ujian')}</span>
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
+          <div class="container-wide px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 flex-shrink-0 flex-1 justify-center min-w-0">
+              <h1 class="exam-title truncate" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${Utils.escHtml(sess.package_title || APP_CONFIG.APP_NAME)}</h1>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
               <!-- Font Size Controls -->
-              <div class="flex gap-1">
-                <button onclick="AppController.changeFontSize(-1)" class="px-2 py-1 text-xs border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">A-</button>
-                <button onclick="AppController.changeFontSize(0)"  class="px-2 py-1 text-xs border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">A</button>
-                <button onclick="AppController.changeFontSize(1)"  class="px-2 py-1 text-xs border border-gray-200 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">A+</button>
+              <div class="flex gap-1 hidden sm:flex">
+                <button onclick="AppController.changeFontSize(-1)" class="btn btn-ghost btn-sm icon-sm" aria-label="Kecilkan font">${ICONS.minus}</button>
+                <button onclick="AppController.changeFontSize(0)"  class="btn btn-ghost btn-sm" aria-label="Font normal">A</button>
+                <button onclick="AppController.changeFontSize(1)"  class="btn btn-ghost btn-sm icon-sm" aria-label="Perbesar font">${ICONS.plus}</button>
               </div>
               <!-- Dark Mode -->
-              <button onclick="AppController.toggleDark()" class="p-1.5 rounded text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-300">
-                <span id="dark-icon">${State.get('darkMode') ? '☀️' : '🌙'}</span>
+              <button onclick="AppController.toggleDark()" class="btn btn-ghost icon-md" aria-label="Toggle Dark Mode">
+                ${State.get('darkMode') ? ICONS.sun : ICONS.moon}
               </button>
               <!-- Timer -->
-              <div class="flex items-center gap-1 bg-indigo-50 dark:bg-indigo-900/40 px-3 py-1 rounded-lg">
-                <span class="text-indigo-500 text-sm">⏱</span>
-                <span id="exam-timer" class="font-mono font-bold text-indigo-700 dark:text-indigo-300 text-lg">
-                  ${Utils.formatTime(State.get('examSecondsLeft'))}
-                </span>
+              <div class="btn btn-ghost gap-2 px-3 py-1.5" style="background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface)); border-color: var(--accent);">
+                <span class="icon-sm" style="color: var(--accent);">${ICONS.clock}</span>
+                <span id="exam-timer" class="mono-font text-lg font-bold" style="color: var(--accent);">${Utils.formatTime(State.get('examSecondsLeft'))}</span>
               </div>
               <!-- Finish Button -->
-              <button onclick="ExamController.confirmFinish()"
-                class="px-3 py-1.5 bg-red-500 hover:bg-red-400 text-white text-sm font-semibold rounded-lg transition-all">
-                Selesai
+              <button onclick="ExamController.confirmFinish()" class="btn btn-danger btn-sm hidden sm:flex">
+                ${ICONS.flag} Selesai
+              </button>
+              <!-- Mobile: Selesai button next to timer -->
+              <button onclick="ExamController.confirmFinish()" class="btn btn-danger btn-sm sm:hidden" style="white-space: nowrap; flex-shrink: 0;">
+                ${ICONS.flag} Selesai
+              </button>
+              <!-- Mobile Finish Button (bottom fixed) -->
+              <button onclick="ExamController.confirmFinish()" class="btn btn-danger btn-sm sm:hidden w-full" style="position: fixed; bottom: 1rem; left: 1rem; right: 1rem; z-index: 45;">
+                ${ICONS.flag} Selesai Ujian
               </button>
             </div>
           </div>
         </header>
 
-        <div class="flex-1 flex max-w-6xl mx-auto w-full px-4 py-4 gap-4">
+        <div class="exam-main">
           <!-- Question Area -->
-          <main class="flex-1 min-w-0" id="exam-question-area"></main>
+          <main id="exam-question-area"></main>
 
-          <!-- Nomor Navigator Sidebar — selalu di-render, visibilitas lewat CSS -->
-          <aside id="exam-sidebar" style="width:256px;flex-shrink:0;">
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 sticky top-20">
-              <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Navigasi Soal</h3>
-              <!-- Legenda -->
-              <div class="grid grid-cols-2 gap-1 text-xs mb-3 text-gray-600 dark:text-gray-400">
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-500 inline-block"></span> Terjawab</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-yellow-400 inline-block"></span> Ragu</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-400 inline-block"></span> Dilewati</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-gray-200 dark:bg-gray-600 inline-block"></span> Belum</span>
+          <!-- Nomor Navigator Sidebar — Desktop: sticky right; Mobile: bottom sheet -->
+          <aside id="exam-sidebar">
+            <div class="sidebar-backdrop" onclick="ExamController.toggleSidebar()"></div>
+            <div class="sidebar-handle sm:hidden" onclick="ExamController.toggleSidebar()"></div>
+            <div class="sidebar-content">
+              <div class="sidebar-header">
+                <h3 class="sidebar-title">Navigasi Soal</h3>
+                <button onclick="ExamController.toggleSidebar()" class="btn btn-ghost icon-md sm:hidden" aria-label="Tutup navigasi">${ICONS.chevronDown}</button>
               </div>
-              <div id="exam-nav-grid" class="grid grid-cols-5 gap-1 overflow-y-auto" style="max-height:420px;"></div>
+              <!-- Legenda -->
+              <div class="sidebar-legend">
+                <span class="legend-item"><span class="legend-dot answered"></span> Terjawab</span>
+                <span class="legend-item"><span class="legend-dot doubt"></span> Ragu</span>
+                <span class="legend-item"><span class="legend-dot visited"></span> Dilewati</span>
+                <span class="legend-item"><span class="legend-dot unopened"></span> Belum</span>
+              </div>
+              <div id="exam-nav-grid"></div>
+              <!-- Mobile Finish Button in Sidebar -->
+              <button onclick="ExamController.confirmFinish()" class="btn btn-danger w-full mt-4 sm:hidden">${ICONS.flag} Selesai Ujian</button>
             </div>
           </aside>
+        </div>
+
+        <!-- Mobile Bottom Bar -->
+        <div class="exam-bottom-bar sm:hidden">
+          <button onclick="ExamEngine.navigate(-1)" class="btn btn-secondary flex-1" id="btn-prev">${ICONS.chevronLeft} Sebelum</button>
+          <button onclick="ExamController.toggleSidebar()" class="btn btn-primary flex-1">${ICONS.grid} Navigasi</button>
+          <button onclick="ExamEngine.navigate(1)" class="btn btn-primary flex-1" id="btn-next">Selanjut ${ICONS.chevronRight}</button>
         </div>
       </div>
     `);
@@ -772,137 +860,133 @@ const Screens = {
   },
 
   renderExamQuestion() {
-    const qs   = State.get('examQuestions');
-    const idx  = State.get('examCurrentIdx');
-    const sess = State.get('currentSession');
-    const q    = qs[idx];
-    if (!q || !sess) return;
+      const qs   = State.get('examQuestions');
+      const idx  = State.get('examCurrentIdx');
+      const sess = State.get('currentSession');
+      const q    = qs[idx];
+      if (!q || !sess) return;
 
-    const answered   = sess.answers[q.id];
-    const isDoubt    = sess.flags[q.id] === 'doubt';
-    const isBookmark = sess.bookmarks.includes(q.id);
-    const fontSize   = APP_CONFIG.FONT_SIZES[State.get('fontSizeIdx')];
-    const blokLabel  = { TWK: '📘 Tes Wawasan Kebangsaan', TIU: '🔢 Tes Intelegensi Umum', TKP: '💡 Tes Karakteristik Pribadi' }[q.blok];
+      const answered   = sess.answers[q.id];
+      const isDoubt    = sess.flags[q.id] === 'doubt';
+      const isBookmark = sess.bookmarks.includes(q.id);
+      const fontSize   = APP_CONFIG.FONT_SIZES[State.get('fontSizeIdx')];
+      const blokLabels = { TWK: 'Tes Wawasan Kebangsaan', TIU: 'Tes Intelegensi Umum', TKP: 'Tes Karakteristik Pribadi' };
+      const blokLabel  = blokLabels[q.blok];
 
-    // Question area HTML
-    const qHtml = `
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 mb-4">
-        <!-- Blok & Nomor -->
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-2.5 py-1 rounded-full">${blokLabel}</span>
-            <span class="text-xs text-gray-400">${idx + 1} / ${qs.length}</span>
+      // Question area HTML
+      const qHtml = `
+        <article class="exam-question-card animate-fade-in">
+          <!-- Blok & Nomor -->
+          <header class="exam-question-header">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="exam-block-badge">${ICONS.shield} ${q.blok}</span>
+              <span class="text-sm text-muted">${idx + 1} / ${qs.length}</span>
+            </div>
+            <div class="exam-question-actions">
+              <button id="btn-doubt" onclick="ExamController.toggleDoubt()"
+                class="btn btn-sm ${isDoubt ? 'btn-danger' : 'btn-outline'}"
+                style="--accent: var(--status-warn); --accent-hover: var(--status-warn); --accent-fg: var(--accent-fg);">
+                ${ICONS.flag} ${isDoubt ? 'Ragu-ragu' : 'Tandai Ragu'}
+              </button>
+              <button id="btn-bookmark" onclick="ExamController.toggleBookmark()"
+                class="btn btn-ghost icon-md ${isBookmark ? 'text-warn' : ''}"
+                aria-label="${isBookmark ? 'Hapus bookmark' : 'Tambah bookmark'}">
+                ${isBookmark ? ICONS.star : ICONS.starOutline}
+              </button>
+            </div>
+          </header>
+
+          <!-- Soal -->
+          <div class="exam-question-text ${fontSize}" id="q-teks">
+            ${Utils.nl2br(q.teks)}
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-doubt" onclick="ExamController.toggleDoubt()"
-              class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all
-              ${isDoubt ? 'bg-yellow-100 border-yellow-400 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300' : 'border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}">
-              ⚠️ ${isDoubt ? 'Ragu-ragu' : 'Tandai Ragu'}
+
+          <!-- Gambar soal (jika ada) -->
+          ${q.gambar_soal ? `
+          <div class="exam-image">
+            <img src="${Utils.escHtml(convertGDriveLink(q.gambar_soal))}"
+              alt="Gambar soal" loading="lazy"
+              onclick="AppController.showImageModal(this.src)">
+          </div>` : ''}
+
+          <!-- Opsi Jawaban -->
+          <div class="option-list" id="option-list">
+            ${Object.entries(q.opsi).map(([key, val]) => `
+            <button data-key="${key}" onclick="ExamController.selectOption('${key}')"
+              class="option-btn ${answered === key ? 'selected' : ''}">
+              <span class="option-marker">${key}</span>
+              <span class="option-text ${fontSize}">${Utils.nl2br(val)}</span>
             </button>
-            <button id="btn-bookmark" onclick="ExamController.toggleBookmark()"
-              class="text-xl transition-transform hover:scale-110 ${isBookmark ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'}">
-              ★
-            </button>
+            `).join('')}
           </div>
-        </div>
 
-        <!-- Soal -->
-        <div class="${fontSize} text-gray-800 dark:text-gray-100 leading-relaxed mb-4" id="q-teks">
-          ${Utils.nl2br(q.teks)}
-        </div>
-
-        <!-- Gambar soal (jika ada) -->
-        ${q.gambar_soal ? `
-        <div class="mb-4">
-          <img src="${Utils.escHtml(convertGDriveLink(q.gambar_soal))}"
-            alt="Gambar soal" loading="lazy"
-            onclick="AppController.showImageModal(this.src)"
-            class="max-w-full h-auto rounded-xl border border-gray-200 dark:border-gray-600 cursor-zoom-in hover:opacity-90 transition-opacity">
-        </div>` : ''}
-
-        <!-- Opsi Jawaban -->
-        <div class="space-y-2.5" id="option-list">
-          ${Object.entries(q.opsi).map(([key, val]) => `
-          <button data-key="${key}" onclick="ExamController.selectOption('${key}')"
-            class="option-btn w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all
-            ${answered === key
-              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/40 dark:border-indigo-500'
-              : 'border-gray-200 dark:border-gray-600 hover:border-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-gray-700/50'}">
-            <span class="shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold text-sm
-              ${answered === key
-                ? 'border-indigo-500 bg-indigo-500 text-white'
-                : 'border-gray-300 dark:border-gray-500 text-gray-500 dark:text-gray-400'}">
-              ${key}
-            </span>
-            <span class="${fontSize} text-gray-800 dark:text-gray-100">${Utils.nl2br(val)}</span>
-          </button>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- Navigation Buttons -->
-      <div class="flex gap-3">
-        <button onclick="ExamEngine.navigate(-1)" ${idx === 0 ? 'disabled' : ''}
-          class="flex-1 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-          ← Sebelumnya
-        </button>
-        ${idx < qs.length - 1
-          ? `<button onclick="ExamEngine.navigate(1)"
-              class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-all">
-              Selanjutnya →
-            </button>`
-          : `<button onclick="ExamController.confirmFinish()"
-              class="flex-1 py-3 bg-red-500 hover:bg-red-400 text-white rounded-xl font-semibold transition-all">
-              🏁 Selesai Ujian
-            </button>`
-        }
-      </div>
-    `;
-
-    const qArea = document.getElementById('exam-question-area');
-    if (qArea) qArea.innerHTML = qHtml;
-
-    // Render nav grid
-    this._renderNavGrid(qs, sess, idx);
-  },
-
-  _renderNavGrid(qs, sess, currentIdx) {
-    const grid = document.getElementById('exam-nav-grid');
-    if (!grid) return;
-
-    // Group by blok
-    const blokBoundaries = { TWK: null, TIU: null, TKP: null };
-    qs.forEach((q, i) => {
-      if (!blokBoundaries[q.blok]) blokBoundaries[q.blok] = i;
-    });
-
-    let html = '';
-    let lastBlok = null;
-
-    qs.forEach((q, i) => {
-      if (q.blok !== lastBlok) {
-        const blokNames = { TWK: 'TWK', TIU: 'TIU', TKP: 'TKP' };
-        html += `<div class="col-span-5 text-xs font-bold text-gray-400 dark:text-gray-500 mt-2 mb-1 uppercase">${blokNames[q.blok]}</div>`;
-        lastBlok = q.blok;
-      }
-      const flag = sess.flags[q.id];
-      const ans  = sess.answers[q.id];
-      const isBk = sess.bookmarks.includes(q.id);
-      let cls    = 'bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300';
-      if (ans)                           cls = 'bg-green-500 text-white';
-      if (flag === 'doubt')              cls = 'bg-yellow-400 text-white';
-      if (flag === 'visited' && !ans)    cls = 'bg-red-400 text-white';
-      if (i === currentIdx)              cls += ' ring-2 ring-offset-1 ring-indigo-500';
-      html += `
-        <button onclick="ExamEngine.jumpTo(${i})"
-          class="relative w-9 h-9 rounded-lg text-xs font-bold transition-all hover:scale-105 ${cls}">
-          ${i + 1}
-          ${isBk ? `<span class="absolute -top-1 -right-1 text-yellow-400 text-xs">★</span>` : ''}
-        </button>
+          <!-- Navigation Buttons (Desktop only - mobile uses bottom bar) -->
+          <div class="exam-nav-buttons hidden sm:flex">
+            <button onclick="ExamEngine.navigate(-1)" ${idx === 0 ? 'disabled' : ''}
+              class="btn btn-secondary">${ICONS.chevronLeft} Sebelumnya</button>
+            ${idx < qs.length - 1
+              ? `<button onclick="ExamEngine.navigate(1)" class="btn btn-primary">Selanjutnya ${ICONS.chevronRight}</button>`
+              : `<button onclick="ExamController.confirmFinish()" class="btn btn-danger">${ICONS.flag} Selesai Ujian</button>`
+            }
+          </div>
+        </article>
       `;
-    });
-    grid.innerHTML = html;
-  },
+
+      const qArea = document.getElementById('exam-question-area');
+      if (qArea) qArea.innerHTML = qHtml;
+
+      // Update prev/next button states in bottom bar
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      if (btnPrev) btnPrev.disabled = idx === 0;
+      if (btnNext) {
+        if (idx >= qs.length - 1) {
+          btnNext.innerHTML = `${ICONS.flag} Selesai`;
+          btnNext.onclick = () => ExamController.confirmFinish();
+          btnNext.classList.remove('btn-primary');
+          btnNext.classList.add('btn-danger');
+        } else {
+          btnNext.innerHTML = `Selanjut ${ICONS.chevronRight}`;
+          btnNext.onclick = () => ExamEngine.navigate(1);
+          btnNext.classList.remove('btn-danger');
+          btnNext.classList.add('btn-primary');
+        }
+      }
+
+      // Render nav grid
+      this._renderNavGrid(qs, sess, idx);
+    },
+
+    _renderNavGrid(qs, sess, currentIdx) {
+      const grid = document.getElementById('exam-nav-grid');
+      if (!grid) return;
+
+      let html = '';
+      let lastBlok = null;
+
+      qs.forEach((q, i) => {
+        if (q.blok !== lastBlok) {
+          html += `<button class="nav-btn blok-label" disabled>${q.blok}</button>`;
+          lastBlok = q.blok;
+        }
+        const flag = sess.flags[q.id];
+        const ans  = sess.answers[q.id];
+        const isBk = sess.bookmarks.includes(q.id);
+        let cls = 'nav-btn unopened';
+        if (ans)                           cls = 'nav-btn answered';
+        if (flag === 'doubt')              cls = 'nav-btn doubt';
+        if (flag === 'visited' && !ans)    cls = 'nav-btn visited';
+        if (i === currentIdx)              cls += ' current';
+        html += `
+          <button onclick="ExamEngine.jumpTo(${i})"
+            class="${cls}">
+            ${i + 1}
+            ${isBk ? `<span class="bookmark-star">${ICONS.star}</span>` : ''}
+          </button>
+        `;
+      });
+      grid.innerHTML = html;
+    },
 
   /* ─────────────────── LAYAR 4: RESULT ─────────────────── */
   async renderResult() {
@@ -918,114 +1002,106 @@ const Screens = {
     // Build sub_materi accuracy table
     const smRows = Object.entries(sub_materi_stats).map(([sm, s]) => {
       const pct = s.total ? Math.round((s.benar / s.total) * 100) : 0;
-      return `<tr class="border-b border-gray-100 dark:border-gray-700">
-        <td class="py-2 px-3 text-sm font-medium text-gray-700 dark:text-gray-300">${Utils.escHtml(sm)}</td>
-        <td class="py-2 px-3 text-xs text-gray-500 dark:text-gray-400">${s.blok}</td>
-        <td class="py-2 px-3 text-sm text-center">${s.benar}/${s.total}</td>
-        <td class="py-2 px-3">
-          <div class="flex items-center gap-2">
-            <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div class="h-2 rounded-full ${pct>=70?'bg-green-500':pct>=50?'bg-yellow-500':'bg-red-500'}" style="width:${pct}%"></div>
-            </div>
-            <span class="text-xs font-medium text-gray-600 dark:text-gray-400 w-10 text-right">${pct}%</span>
+      const fillCls = pct >= 70 ? 'high' : pct >= 50 ? 'med' : 'low';
+      return `<tr>
+        <td class="submateri-name">${Utils.escHtml(sm)}</td>
+        <td class="submateri-blok">${s.blok}</td>
+        <td class="submateri-score mono-font">${s.benar}/${s.total}</td>
+        <td>
+          <div class="submateri-bar">
+            <div class="submateri-fill ${fillCls}" style="width:${pct}%"></div>
           </div>
         </td>
+        <td class="submateri-pct">${pct}%</td>
       </tr>`;
     }).join('');
 
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-            <h1 class="font-bold text-gray-900 dark:text-white">📊 Hasil Ujian</h1>
-            <button onclick="Router.navigate('/dashboard')"
-              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-all">
-              ← Dashboard
-            </button>
+      <div class="min-h-screen bg-canvas">
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
+          <div class="container-wide px-4 py-3 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-primary">${ICONS.clipboard} Hasil Ujian</h1>
+            <button onclick="Router.navigate('/dashboard')" class="btn btn-primary">${ICONS.chevronLeft} Dashboard</button>
           </div>
         </header>
 
-        <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <main class="container-wide px-4 py-6 space-y-6 result-main">
           <!-- Status Lulus / Tidak -->
-          <div class="rounded-2xl p-6 text-center ${lulus
-            ? 'bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700'
-            : 'bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700'}">
-            <div class="text-5xl mb-3">${lulus ? '🎉' : '📚'}</div>
-            <h2 class="text-2xl font-bold ${lulus ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}">
+          <div class="result-status ${lulus ? 'pass' : 'fail'}">
+            <div class="result-status-icon">
+              ${lulus ? ICONS.check : ICONS.x}
+            </div>
+            <h2 class="text-2xl font-bold mb-1 ${lulus ? 'text-ok' : 'text-err'}">
               ${lulus ? 'LOLOS Ambang Batas!' : 'Belum Lolos Ambang Batas'}
             </h2>
-            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
-              ${Utils.escHtml(result.user)} · ${new Date(result.timestamp).toLocaleString('id-ID')}
-            </p>
-            ${result.auto_finish ? '<p class="text-orange-500 text-sm mt-1">⏰ Waktu habis – otomatis dikirim</p>' : ''}
+            <p class="text-muted text-sm">${Utils.escHtml(result.user)} · ${new Date(result.timestamp).toLocaleString('id-ID')}</p>
+            ${result.auto_finish ? '<p class="text-warn text-sm mt-1">${ICONS.clock} Waktu habis – otomatis dikirim</p>' : ''}
           </div>
 
           <!-- Score Cards -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="result-score-grid">
             ${[
-              { label:'Total', value: scores.total, max: 500, color: 'indigo', pass: null },
-              { label:'TWK',   value: scores.twk,   max: 150, color: scores.twk>=pg.TWK?'green':'red', pass: pg.TWK },
-              { label:'TIU',   value: scores.tiu,   max: 175, color: scores.tiu>=pg.TIU?'green':'red', pass: pg.TIU },
-              { label:'TKP',   value: scores.tkp,   max: 225, color: scores.tkp>=pg.TKP?'green':'red', pass: pg.TKP }
+              { label:'Total', value: scores.total, max: 500, pass: null, cls: 'neutral' },
+              { label:'TWK',   value: scores.twk,   max: 150, pass: pg.TWK, cls: scores.twk >= pg.TWK ? 'pass' : 'fail' },
+              { label:'TIU',   value: scores.tiu,   max: 175, pass: pg.TIU, cls: scores.tiu >= pg.TIU ? 'pass' : 'fail' },
+              { label:'TKP',   value: scores.tkp,   max: 225, pass: pg.TKP, cls: scores.tkp >= pg.TKP ? 'pass' : 'fail' }
             ].map(s => `
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 text-center">
-                <p class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">${s.label}</p>
-                <p class="text-3xl font-black text-${s.color}-600 dark:text-${s.color}-400 mt-1">${s.value}</p>
-                ${s.pass !== null ? `<p class="text-xs text-gray-400 mt-1">PG: ${s.pass} ${s.value >= s.pass ? '✅' : '❌'}</p>` : ''}
-              </div>
+              <article class="score-card">
+                <p class="score-label">${ICONS.activity} ${s.label}</p>
+                <p class="score-value ${s.cls} mono-font">${s.value}</p>
+                ${s.pass !== null ? `<p class="score-passing ${s.cls}">PG: ${s.pass} ${s.value >= s.pass ? ICONS.check : ICONS.x}</p>` : ''}
+              </article>
             `).join('')}
           </div>
 
           <!-- Time Management -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4">⏱ Manajemen Waktu (Rata-rata detik/soal)</h3>
-            <div class="grid grid-cols-3 gap-4">
+          <article class="dashboard-card">
+            <h3 class="section-title mb-4">${ICONS.clock} Manajemen Waktu (Rata-rata detik/soal)</h3>
+            <div class="time-stats">
               ${['TWK','TIU','TKP'].map(blok => `
-              <div class="text-center">
-                <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">${avg_time[blok]}s</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">${blok}</div>
-                <div class="mt-2 bg-gray-100 dark:bg-gray-700 rounded-full h-2">
-                  <div class="bg-indigo-500 h-2 rounded-full" style="width:${Math.min(100, (avg_time[blok]/120)*100)}%"></div>
+              <div class="time-stat">
+                <div class="time-stat-value mono-font">${avg_time[blok]}s</div>
+                <div class="time-stat-label">${blok}</div>
+                <div class="time-stat-bar">
+                  <div class="time-stat-fill" style="width:${Math.min(100, (avg_time[blok]/120)*100)}%"></div>
                 </div>
               </div>`).join('')}
             </div>
-          </div>
+          </article>
 
           <!-- Sub Materi Accuracy -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4">📈 Akurasi per Sub Materi</h3>
+          <article class="dashboard-card">
+            <h3 class="section-title mb-4">${ICONS.activity} Akurasi per Sub Materi</h3>
             <div class="overflow-x-auto">
-              <table class="w-full">
+              <table class="submateri-table">
                 <thead>
-                  <tr class="text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
-                    <th class="pb-2 px-3">Sub Materi</th>
-                    <th class="pb-2 px-3">Blok</th>
-                    <th class="pb-2 px-3 text-center">Benar/Total</th>
-                    <th class="pb-2 px-3">Akurasi</th>
+                  <tr>
+                    <th>Sub Materi</th>
+                    <th>Blok</th>
+                    <th>Benar/Total</th>
+                    <th>Akurasi</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>${smRows}</tbody>
               </table>
             </div>
-          </div>
+          </article>
 
           <!-- Pembahasan Section -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h3 class="font-bold text-gray-900 dark:text-white">📖 Pembahasan</h3>
-              <div class="flex gap-2">
-                ${['Semua','Salah/Poin<4','Ragu & Bookmark'].map((f,i) =>
-                  `<button onclick="ResultController.filterPembahasan(${i})"
+          <article class="dashboard-card">
+            <div class="section-header mb-4">
+              <h3 class="section-title">${ICONS.book} Pembahasan</h3>
+              <div class="pembahasan-filter">
+                ${['Semua','Salah/Poin<4','Ragu & Bookmark'].map((f,i) => `
+                  <button onclick="ResultController.filterPembahasan(${i})"
                     data-filter="${i}"
-                    class="filter-btn px-3 py-1 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
-                    style="${i===0 ? 'background-color:#4F46E5;color:#ffffff;border-color:#4F46E5' : ''}">
-                    ${f}
-                  </button>`
-                ).join('')}
+                    class="filter-btn ${i===0 ? 'active' : ''}">${f}</button>
+                `).join('')}
               </div>
             </div>
             <div id="pembahasan-list" class="space-y-4"></div>
-          </div>
+          </article>
         </main>
       </div>
     `);
@@ -1044,21 +1120,20 @@ const Screens = {
     const qs      = allIds.length ? await API.getQuestions({ ids: allIds }) : [];
 
     const renderList = (ids, type) => ids.length === 0
-      ? `<p class="text-gray-400 dark:text-gray-600 text-center py-8">Belum ada soal di sini</p>`
+      ? `<div class="empty-state"><div class="empty-icon">${ICONS.fileText}</div><h3 class="empty-title">Belum Ada Soal</h3><p class="empty-desc">Kumpulan soal ${type === 'salah' ? 'salah' : 'dibookmark'} akan tampil di sini.</p></div>`
       : ids.map(id => {
           const q = qs.find(x => x.id === id);
           if (!q) return '';
           return `
-          <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
+          <div class="dashboard-card">
             <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-2 py-0.5 rounded">${q.blok} · ${Utils.escHtml(q.sub_materi)}</span>
-              <button onclick="BrankasController.remove('${id}','${type}')"
-                class="text-xs text-red-400 hover:text-red-600 shrink-0">✕ Hapus</button>
+              <span class="exam-block-badge">${ICONS.shield} ${q.blok} · ${Utils.escHtml(q.sub_materi)}</span>
+              <button onclick="BrankasController.remove('${id}','${type}')" class="btn btn-ghost btn-sm icon-sm" aria-label="Hapus">${ICONS.trash}</button>
             </div>
-            <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed mb-2">${Utils.nl2br(q.teks)}</p>
+            <p class="exam-question-text text-sm mb-2">${Utils.nl2br(q.teks)}</p>
             <details class="text-sm">
-              <summary class="text-indigo-600 dark:text-indigo-400 cursor-pointer font-medium">Lihat Pembahasan</summary>
-              <div class="mt-2 p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg text-gray-700 dark:text-gray-300 leading-relaxed">
+              <summary class="text-accent cursor-pointer font-medium">${ICONS.eye} Lihat Pembahasan</summary>
+              <div class="mt-2 p-3 bg-elevated rounded-lg leading-relaxed text-primary">
                 ${Utils.nl2br(q.pembahasan || '-')}
               </div>
             </details>
@@ -1066,22 +1141,20 @@ const Screens = {
         }).join('');
 
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-            <button onclick="Router.navigate('/dashboard')" class="text-gray-500 dark:text-gray-400 hover:text-gray-700">←</button>
-            <h1 class="font-bold text-gray-900 dark:text-white">🔖 Brankas Soal</h1>
+      <div class="min-h-screen bg-canvas">
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
+          <div class="container-wide px-4 py-3 flex items-center gap-3">
+            <button onclick="Router.navigate('/dashboard')" class="btn btn-ghost icon-md" aria-label="Kembali">${ICONS.chevronLeft}</button>
+            <h1 class="text-xl font-bold text-primary">${ICONS.flag} Brankas Soal</h1>
           </div>
         </header>
-        <main class="max-w-3xl mx-auto px-4 py-6">
-          <div class="border-b border-gray-200 dark:border-gray-700 mb-6 flex gap-4">
-            <button onclick="BrankasController.showTab('salah')" id="tab-salah"
-              class="pb-3 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600">
-              ❌ Soal Salah (${brankas.salah.length})
+        <main class="container-wide px-4 py-6 page-main">
+          <div class="tab-nav">
+            <button onclick="BrankasController.showTab('salah')" id="tab-salah" class="tab-btn active">
+              ${ICONS.x} Soal Salah (${brankas.salah.length})
             </button>
-            <button onclick="BrankasController.showTab('bookmark')" id="tab-bookmark"
-              class="pb-3 font-semibold text-sm border-b-2 border-transparent text-gray-500 dark:text-gray-400">
-              ⭐ Bookmark (${brankas.bookmark.length})
+            <button onclick="BrankasController.showTab('bookmark')" id="tab-bookmark" class="tab-btn">
+              ${ICONS.star} Bookmark (${brankas.bookmark.length})
             </button>
           </div>
           <div id="brankas-salah">${renderList(brankas.salah, 'salah')}</div>
@@ -1099,36 +1172,36 @@ const Screens = {
     const pkgs    = State.get('packages').length ? State.get('packages') : await API.getPackages();
 
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-            <button onclick="Router.navigate('/dashboard')" class="text-gray-500 dark:text-gray-400">←</button>
-            <h1 class="font-bold text-gray-900 dark:text-white">📚 Arsip Paket & Riwayat Nilai</h1>
+      <div class="min-h-screen bg-canvas">
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
+          <div class="container-wide px-4 py-3 flex items-center gap-3">
+            <button onclick="Router.navigate('/dashboard')" class="btn btn-ghost icon-md" aria-label="Kembali">${ICONS.chevronLeft}</button>
+            <h1 class="text-xl font-bold text-primary">${ICONS.archive} Arsip Paket & Riwayat Nilai</h1>
           </div>
         </header>
-        <main class="max-w-3xl mx-auto px-4 py-6 space-y-4">
-          ${results.length === 0 ? '<p class="text-center text-gray-400 py-12">Belum ada riwayat ujian</p>' :
-            results.map(r => `
-            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4">
+        <main class="container-wide px-4 py-6 space-y-4 page-main">
+          ${results.length === 0
+            ? `<div class="empty-state"><div class="empty-icon">${ICONS.archive}</div><h3 class="empty-title">Belum Ada Riwayat</h3><p class="empty-desc">Riwayat ujian yang sudah diselesaikan akan tampil di sini.</p></div>`
+            : results.map(r => `
+            <article class="dashboard-card">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="font-semibold text-gray-900 dark:text-white text-sm">${Utils.escHtml(r.pkg_judul || 'Ujian')}</p>
-                  <p class="text-xs text-gray-400 mt-0.5">${new Date(r.timestamp).toLocaleString('id-ID')}</p>
+                  <p class="text-primary font-semibold text-sm">${Utils.escHtml(r.pkg_judul || 'Ujian')}</p>
+                  <p class="text-muted text-xs mt-0.5">${new Date(r.timestamp).toLocaleString('id-ID')}</p>
                 </div>
-                <span class="text-xs font-bold px-2 py-1 rounded-full ${r.lulus ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'}">
-                  ${r.lulus ? '✅ LOLOS' : '❌ Belum'}
+                <span class="status-badge ${r.lulus ? 'status-ok' : 'status-err'}">
+                  ${r.lulus ? `${ICONS.check} LOLOS` : `${ICONS.x} Belum`}
                 </span>
               </div>
               <div class="mt-3 grid grid-cols-4 gap-2 text-center">
-                ${[['Total',r.scores.total,'indigo'],['TWK',r.scores.twk,'blue'],['TIU',r.scores.tiu,'purple'],['TKP',r.scores.tkp,'pink']].map(([l,v,c]) =>
-                  `<div class="bg-${c}-50 dark:bg-${c}-900/20 rounded-lg py-2">
-                    <div class="text-sm font-bold text-${c}-700 dark:text-${c}-400">${v}</div>
-                    <div class="text-xs text-gray-400">${l}</div>
+                ${[['Total',r.scores.total,'activity'],['TWK',r.scores.twk,'activity'],['TIU',r.scores.tiu,'activity'],['TKP',r.scores.tkp,'activity']].map(([l,v,icon]) => `
+                  <div class="p-2 bg-elevated rounded-lg">
+                    <div class="text-lg font-bold mono-font text-accent">${v}</div>
+                    <div class="text-xs text-muted">${l}</div>
                   </div>`).join('')}
               </div>
-            </div>
-            `).join('')
-          }
+            </article>
+            `).join('')}
         </main>
       </div>
     `);
@@ -1141,39 +1214,48 @@ const Screens = {
     const actPkg = pkgs.find(p => p.status === 'AKTIF');
     const board  = await API.getAllResultsForLeaderboard(actPkg?.id);
 
+    // Sort: Lolos dulu (true > false), lalu total skor DESC
+    board.sort((a, b) => {
+      if (a.lulus !== b.lulus) return b.lulus ? 1 : -1;
+      return b.scores.total - a.scores.total;
+    });
+
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
-          <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-            <button onclick="Router.navigate('/dashboard')" class="text-gray-500 dark:text-gray-400">←</button>
-            <h1 class="font-bold text-gray-900 dark:text-white">🏆 Leaderboard Grup</h1>
+      <div class="min-h-screen bg-canvas">
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
+          <div class="container-wide px-4 py-3 flex items-center gap-3">
+            <button onclick="Router.navigate('/dashboard')" class="btn btn-ghost icon-md" aria-label="Kembali">${ICONS.chevronLeft}</button>
+            <h1 class="text-xl font-bold text-primary">${ICONS.trophy} Leaderboard Grup</h1>
           </div>
         </header>
-        <main class="max-w-3xl mx-auto px-4 py-6">
+        <main class="container-wide px-4 py-6 page-main">
           ${board.length === 0
-            ? '<p class="text-center text-gray-400 py-12">Belum ada data nilai</p>'
+            ? `<div class="empty-state"><div class="empty-icon">${ICONS.trophy}</div><h3 class="empty-title">Belum Ada Data</h3><p class="empty-desc">Data leaderboard akan muncul setelah ada peserta yang menyelesaikan ujian.</p></div>`
             : `<div class="space-y-3">
-              ${board.map((r, i) => `
-              <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 flex items-center gap-4">
-                <div class="text-2xl font-black ${i===0?'text-yellow-500':i===1?'text-gray-400':i===2?'text-orange-400':'text-gray-300'} w-10 text-center">
-                  ${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}
-                </div>
-                <div class="flex-1">
-                  <p class="font-bold text-gray-900 dark:text-white">${Utils.escHtml(r.user)}</p>
-                  <div class="flex gap-2 mt-1 text-xs text-gray-400">
-                    <span>TWK: ${r.scores.twk}</span>
-                    <span>·</span>
-                    <span>TIU: ${r.scores.tiu}</span>
-                    <span>·</span>
-                    <span>TKP: ${r.scores.tkp}</span>
+                ${board.map((r, i) => `
+                <article class="leaderboard-row">
+                  <div class="leaderboard-rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'other'}">
+                    ${i===0 ? ICONS.trophy : i===1 ? ICONS.award : i===2 ? ICONS.shield : i+1}
                   </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-xl font-black text-indigo-600 dark:text-indigo-400">${r.scores.total}</div>
-                  <div class="text-xs ${r.lulus ? 'text-green-500' : 'text-red-400'}">${r.lulus ? '✅ Lolos' : '❌ Belum'}</div>
-                </div>
-              </div>`).join('')}
-            </div>`
+                  <div class="leaderboard-info">
+                    <p class="leaderboard-name">${Utils.escHtml(r.user)}</p>
+                    <div class="leaderboard-scores">
+                      <span>TWK: ${r.scores.twk}</span>
+                      <span>·</span>
+                      <span>TIU: ${r.scores.tiu}</span>
+                      <span>·</span>
+                      <span>TKP: ${r.scores.tkp}</span>
+                    </div>
+                  </div>
+                  <div class="leaderboard-total">
+                    <div class="leaderboard-total-value mono-font">${r.scores.total}</div>
+                    <div class="leaderboard-total-status ${r.lulus ? 'pass' : 'fail'}">
+                      ${r.lulus ? `${ICONS.check} Lolos` : `${ICONS.x} Belum`}
+                    </div>
+                  </div>
+                </article>
+                `).join('')}
+              </div>`
           }
         </main>
       </div>
@@ -1192,68 +1274,84 @@ const Screens = {
     const fontSize = APP_CONFIG.FONT_SIZES[State.get('fontSizeIdx')];
 
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-30">
+      <div class="min-h-screen bg-canvas">
+        <header class="bg-surface border-b border-border sticky top-0 z-30">
           <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <button onclick="DrillController.exit()" class="text-gray-500 dark:text-gray-400">←</button>
-              <h1 class="font-bold text-gray-900 dark:text-white">⚡ Latihan Fokus</h1>
+              <button onclick="DrillController.exit()" class="btn btn-ghost icon-md" aria-label="Kembali">${ICONS.chevronLeft}</button>
+              <h1 class="text-lg font-bold text-primary">${ICONS.zap} Latihan Fokus</h1>
             </div>
-            <span class="text-sm text-gray-500 dark:text-gray-400">${idx+1} / ${qs.length}</span>
+            <span class="text-sm text-muted">${idx+1} / ${qs.length}</span>
           </div>
         </header>
         <main class="max-w-3xl mx-auto px-4 py-6" id="drill-area">
           <!-- Soal -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 mb-4">
-            <div class="mb-3">
-              <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/40 px-2.5 py-1 rounded-full">${q.blok} · ${Utils.escHtml(q.sub_materi)}</span>
-            </div>
-            <p class="${fontSize} text-gray-800 dark:text-gray-100 leading-relaxed mb-4">${Utils.nl2br(q.teks)}</p>
-            ${q.gambar_soal ? `<div class="mb-4"><img src="${Utils.escHtml(convertGDriveLink(q.gambar_soal))}" class="max-w-full rounded-xl border cursor-zoom-in" onclick="AppController.showImageModal(this.src)"></div>` : ''}
+          <article class="exam-question-card animate-fade-in mb-4">
+            <header class="exam-question-header">
+              <span class="exam-block-badge">${ICONS.shield} ${q.blok} · ${Utils.escHtml(q.sub_materi)}</span>
+            </header>
+            <p class="exam-question-text ${fontSize} mb-4">${Utils.nl2br(q.teks)}</p>
+            ${q.gambar_soal ? `<div class="exam-image"><img src="${Utils.escHtml(convertGDriveLink(q.gambar_soal))}" class="max-w-full rounded-xl border cursor-zoom-in" onclick="AppController.showImageModal(this.src)"></div>` : ''}
             <div class="space-y-2.5" id="drill-options">
-              ${Object.entries(q.opsi).map(([key, val]) => `
-              <button data-key="${key}" onclick="DrillController.answer('${key}')"
-                class="drill-opt w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all
-                ${answered ? (key===q.kunci ? 'border-green-500 bg-green-50 dark:bg-green-900/30' : key===answered&&answered!==q.kunci ? 'border-red-400 bg-red-50 dark:bg-red-900/30' : 'border-gray-200 dark:border-gray-600 opacity-60') : 'border-gray-200 dark:border-gray-600 hover:border-purple-400 hover:bg-purple-50/50 dark:hover:bg-gray-700/50'}
-                ${answered ? 'cursor-default pointer-events-none' : ''}">
-                <span class="shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold text-sm
-                  ${answered && key===q.kunci ? 'border-green-500 bg-green-500 text-white' : answered && key===answered ? 'border-red-400 bg-red-400 text-white' : 'border-gray-300 dark:border-gray-500 text-gray-500'}">
-                  ${key}
-                </span>
-                <div class="flex-1">
-                  <span class="${fontSize} text-gray-800 dark:text-gray-100">${Utils.nl2br(val)}</span>
-                  ${answered && q.blok === 'TKP' && q.kunci_tkp
-                    ? `<span class="ml-2 text-xs font-bold text-indigo-500">[Bobot: ${Utils.getTkpWeight(q.kunci_tkp, key)}]</span>` : ''}
-                </div>
-                ${answered && key === q.kunci ? `<span class="text-green-500 text-lg shrink-0">✓</span>` : ''}
-                ${answered && key === answered && answered !== q.kunci ? `<span class="text-red-400 text-lg shrink-0">✗</span>` : ''}
-              </button>`).join('')}
+                          ${Object.entries(q.opsi).map(([key, val]) => {
+                            let cls = 'drill-option';
+                            let markerCls = 'option-marker';
+                            let iconHtml = '';
+                            if (answered) {
+                              if (q.blok === 'TKP') {
+                                const w = Utils.getTkpWeight(q.kunci_tkp, key);
+                                if (w === 5) {
+                                  cls += ' correct';
+                                  iconHtml = `<span class="text-lg shrink-0" style="color: var(--status-ok);">${ICONS.check}</span>`;
+                                } else if (key === answered && w < 4) {
+                                  cls += ' incorrect';
+                                  iconHtml = `<span class="text-lg shrink-0" style="color: var(--status-err);">${ICONS.x}</span>`;
+                                } else if (key === answered) {
+                                  cls += ' active';
+                                } else {
+                                  cls += ' disabled';
+                                }
+                              } else {
+                                if (key === q.kunci) {
+                                  cls += ' correct';
+                                  iconHtml = `<span class="text-lg shrink-0" style="color: var(--status-ok);">${ICONS.check}</span>`;
+                                } else if (key === answered) {
+                                  cls += ' incorrect';
+                                  iconHtml = `<span class="text-lg shrink-0" style="color: var(--status-err);">${ICONS.x}</span>`;
+                                } else {
+                                  cls += ' disabled';
+                                }
+                              }
+                            }
+                            return `
+                            <button data-key="${key}" onclick="DrillController.answer('${key}')"
+                              class="${cls} ${answered ? 'cursor-default pointer-events-none' : ''}">
+                              <span class="${markerCls}">${key}</span>
+                              <div class="flex-1">
+                                <span class="option-text ${fontSize}">${Utils.nl2br(val)}</span>
+                                ${answered && q.blok === 'TKP' && q.kunci_tkp
+                                  ? `<span class="ml-2 text-xs font-bold" style="color: var(--accent);">[Bobot: ${Utils.getTkpWeight(q.kunci_tkp, key)}]</span>` : ''}
+                              </div>
+                              ${iconHtml}
+                            </button>`}).join('')}
             </div>
-          </div>
+          </article>
 
           <!-- Pembahasan (muncul setelah menjawab) -->
           <div id="drill-feedback" class="${answered ? '' : 'hidden'}">
-            <div class="bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl border border-indigo-200 dark:border-indigo-700 p-4 mb-4">
-              <p class="font-semibold text-indigo-800 dark:text-indigo-200 mb-1">💡 Pembahasan</p>
-              <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">${Utils.nl2br(q.pembahasan || '-')}</p>
+            <div class="drill-feedback">
+              <div class="drill-feedback-title">${ICONS.target} Pembahasan</div>
+              <p class="drill-feedback-text">${Utils.nl2br(q.pembahasan || '-')}</p>
             </div>
           </div>
 
           <!-- Nav Buttons -->
           <div class="flex gap-3">
             <button onclick="DrillController.prev()" ${idx === 0 ? 'disabled' : ''}
-              class="flex-1 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl font-medium text-gray-700 dark:text-gray-300 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
-              ← Sebelumnya
-            </button>
+              class="btn btn-secondary flex-1">${ICONS.chevronLeft} Sebelumnya</button>
             ${idx < qs.length - 1
-              ? `<button onclick="DrillController.next()"
-                  class="flex-1 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-medium transition-all">
-                  Selanjutnya →
-                </button>`
-              : `<button onclick="DrillController.exit()"
-                  class="flex-1 py-3 bg-green-600 hover:bg-green-500 text-white rounded-xl font-semibold transition-all">
-                  🏁 Selesai Latihan
-                </button>`
+              ? `<button onclick="DrillController.next()" class="btn btn-primary flex-1">Selanjutnya ${ICONS.chevronRight}</button>`
+              : `<button onclick="DrillController.exit()" class="btn btn-success flex-1">${ICONS.check} Selesai Latihan</button>`
             }
           </div>
         </main>
@@ -1274,39 +1372,36 @@ const Screens = {
     State.set('packages', pkgs);
 
     this._html(`
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header class="bg-gray-900 shadow-sm sticky top-0 z-30">
-          <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="text-lg">⚙️</span>
-              <h1 class="font-bold text-white">Panel Admin — ${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
+      <div class="min-h-screen bg-canvas">
+        <header class="admin-header">
+          <div class="admin-header-inner">
+            <div class="admin-brand">
+              <div class="admin-brand-icon">${ICONS.settings}</div>
+              <h1 class="admin-brand-title">Panel Admin — ${Utils.escHtml(APP_CONFIG.APP_NAME)}</h1>
             </div>
-            <div class="flex gap-3">
-              <button onclick="Router.navigate('/dashboard')" class="text-gray-300 hover:text-white text-sm">← Kembali</button>
-              <button onclick="AdminController.logout()" class="text-red-400 hover:text-red-300 text-sm">Keluar Admin</button>
+            <div class="flex gap-2">
+              <button onclick="Router.navigate('/dashboard')" class="btn btn-ghost">${ICONS.chevronLeft} Kembali</button>
+              <button onclick="AdminController.logout()" class="btn btn-danger">${ICONS.logout} Keluar Admin</button>
             </div>
           </div>
         </header>
 
-        <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        <main class="admin-main">
           <!-- KELOLA PAKET -->
-          <section class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-            <h2 class="font-bold text-gray-900 dark:text-white mb-4">📋 Kelola Paket Ujian</h2>
+          <section class="admin-section">
+            <h2 class="admin-section-title">${ICONS.clipboard} Kelola Paket Ujian</h2>
             <div class="space-y-3">
               ${pkgs.map(p => `
-              <div class="flex items-center justify-between p-3 rounded-xl border ${p.status==='AKTIF'?'border-green-200 bg-green-50 dark:border-green-700 dark:bg-green-900/20':p.status==='ARSIP'?'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/30':'border-yellow-200 bg-yellow-50 dark:border-yellow-700 dark:bg-yellow-900/20'}">
-                <div>
-                  <p class="font-medium text-sm text-gray-900 dark:text-white">${Utils.escHtml(p.judul)}</p>
-                  <p class="text-xs text-gray-400 mt-0.5">${p.total_soal} soal · ${new Date(p.created_at).toLocaleDateString('id-ID')}</p>
+              <div class="admin-package-row ${p.status.toLowerCase()}">
+                <div class="admin-package-info">
+                  <p class="admin-package-name">${Utils.escHtml(p.judul)}</p>
+                  <p class="admin-package-desc">${p.total_soal} soal · ${new Date(p.created_at).toLocaleDateString('id-ID')}</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold px-2 py-1 rounded-full
-                    ${p.status==='AKTIF'?'bg-green-100 text-green-700':p.status==='ARSIP'?'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400':'bg-yellow-100 text-yellow-700'}">
-                    ${p.status}
-                  </span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="admin-package-status ${p.status.toLowerCase()}">${p.status}</span>
                   <select onchange="AdminController.changeStatus('${p.id}', this.value)"
-                    class="text-xs border border-gray-200 dark:border-gray-600 rounded-lg px-2 py-1 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300">
-                    <option value="">Ubah →</option>
+                    class="input admin-select" style="min-width: 140px;">
+                    <option value="">Ubah Status</option>
                     ${['DRAFT','AKTIF','ARSIP'].filter(s=>s!==p.status).map(s=>`<option value="${s}">${s}</option>`).join('')}
                   </select>
                 </div>
@@ -1315,61 +1410,60 @@ const Screens = {
           </section>
 
           <!-- UBAH PIN GRUP -->
-          <section class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-            <h2 class="font-bold text-gray-900 dark:text-white mb-4">🔑 Kelola PIN & Peserta</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">PIN Grup Baru</label>
+          <section class="admin-section">
+            <h2 class="admin-section-title">${ICONS.lock} Kelola PIN & Peserta</h2>
+            <div class="admin-form-grid">
+              <div class="admin-form-group">
+                <label class="admin-label" for="admin-new-pin">PIN Grup Baru</label>
                 <div class="flex gap-2">
                   <input id="admin-new-pin" type="text" maxlength="20" placeholder="PIN baru..."
-                    class="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 focus:outline-none">
-                  <button onclick="AdminController.savePinGrup()"
-                    class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium">Simpan</button>
+                    class="input admin-input flex-1">
+                  <button onclick="AdminController.savePinGrup()" class="btn btn-primary">${ICONS.check} Simpan</button>
                 </div>
               </div>
-              <div>
-                <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Tambah Peserta</label>
+              <div class="admin-form-group">
+                <label class="admin-label" for="admin-new-peserta">Tambah Peserta</label>
                 <div class="flex gap-2">
                   <input id="admin-new-peserta" type="text" maxlength="40" placeholder="Nama peserta..."
-                    class="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 focus:outline-none">
-                  <button onclick="AdminController.addPeserta()"
-                    class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-xl text-sm font-medium">+ Tambah</button>
+                    class="input admin-input flex-1">
+                  <button onclick="AdminController.addPeserta()" class="btn btn-success">${ICONS.plus} Tambah</button>
                 </div>
               </div>
             </div>
           </section>
 
           <!-- QUICK EDIT SOAL -->
-          <section class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-            <h2 class="font-bold text-gray-900 dark:text-white mb-4">✏️ Quick Edit Soal</h2>
-            <div class="mb-3 flex flex-wrap gap-2">
+          <section class="admin-section">
+            <h2 class="admin-section-title">${ICONS.edit} Quick Edit Soal</h2>
+            <div class="admin-form-group">
+              <label class="admin-label" for="admin-edit-blok">Filter Blok</label>
               <select id="admin-edit-blok" onchange="AdminController.loadQsForEdit()"
-                class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none">
+                class="input admin-select">
                 <option value="">Semua Blok</option>
                 ${['TWK','TIU','TKP'].map(b => `<option value="${b}">${b}</option>`).join('')}
               </select>
-              <span class="text-xs text-gray-400 self-center">${qs.length} soal total</span>
             </div>
-            <div id="admin-qs-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            <p class="text-sm text-muted mb-3">${qs.length} soal total</p>
+            <div id="admin-qs-list" class="admin-q-list"></div>
           </section>
 
           <!-- BULK IMPORT -->
-          <section class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-            <h2 class="font-bold text-gray-900 dark:text-white mb-4">📥 Bulk Import Soal</h2>
-            <div class="space-y-3">
-              <div>
-                <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Paste JSON Array Soal</label>
-                <textarea id="admin-import-json" rows="6" placeholder='[{"id":"q999","blok":"TWK","sub_materi":"...","teks":"...","opsi":{"A":"..."},"kunci":"A","pembahasan":"..."}]'
-                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-xs font-mono bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 focus:outline-none resize-y"></textarea>
+          <section class="admin-section">
+            <h2 class="admin-section-title">${ICONS.upload} Bulk Import Soal</h2>
+            <div class="space-y-4">
+              <div class="admin-form-group">
+                <label class="admin-label" for="admin-import-json">Paste JSON Array Soal</label>
+                <textarea id="admin-import-json" rows="6"
+                  placeholder='[{"id":"q999","blok":"TWK","sub_materi":"...","teks":"...","opsi":{"A":"..."},"kunci":"A","pembahasan":"..."}]'
+                  class="admin-textarea input"></textarea>
               </div>
-              <div>
-                <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 block">Atau Upload CSV</label>
+              <div class="admin-form-group">
+                <label class="admin-label">Atau Upload CSV</label>
                 <input type="file" id="admin-import-csv" accept=".csv"
-                  class="text-xs text-gray-500 dark:text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-900/40 dark:file:text-indigo-300 hover:file:bg-indigo-100">
+                  class="input">
               </div>
-              <button onclick="AdminController.bulkImport()"
-                class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition-all">
-                📥 Import & Validasi
+              <button onclick="AdminController.bulkImport()" class="btn btn-primary">
+                ${ICONS.upload} Import & Validasi
               </button>
               <div id="admin-import-result" class="hidden text-sm mt-2"></div>
             </div>
@@ -1383,24 +1477,28 @@ const Screens = {
 
   _renderAdminLogin() {
     this._html(`
-      <div class="min-h-screen bg-gray-900 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm">
-          <div class="text-center mb-8">
-            <span class="text-5xl block mb-3">⚙️</span>
-            <h1 class="text-2xl font-bold text-white">Panel Admin</h1>
-            <p class="text-gray-400 text-sm mt-1">Akses terbatas untuk koordinator</p>
+      <div class="gate-screen">
+        <div class="gate-card" style="max-width: 360px;">
+          <div class="gate-header">
+            <div class="gate-icon" style="background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface)); border-color: var(--accent);">
+              ${ICONS.settings}
+            </div>
+            <h1 class="gate-title">Panel Admin</h1>
+            <p class="gate-subtitle">Akses terbatas untuk koordinator</p>
           </div>
-          <div class="bg-gray-800 rounded-2xl border border-gray-700 p-6">
-            <input id="admin-pin-input" type="password" maxlength="20" placeholder="PIN Admin..."
-              class="w-full px-4 py-3 rounded-xl bg-gray-700 border border-gray-600 text-white placeholder-gray-500 text-center text-xl tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <p id="admin-pin-error" class="text-red-400 text-sm text-center mt-2 hidden">PIN admin salah.</p>
-            <button onclick="AdminController.login()"
-              class="mt-4 w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition-all">
-              Masuk Admin →
+
+          <div class="gate-form">
+            <div class="gate-input-group">
+              <input id="admin-pin-input" type="password" maxlength="20" placeholder="PIN Admin..."
+                class="gate-input"
+                autocomplete="off">
+              <p id="admin-pin-error" class="gate-error hidden">${ICONS.alertTriangle} PIN admin salah.</p>
+            </div>
+            <button onclick="AdminController.login()" class="btn btn-primary btn-lg gate-btn w-full">
+              Masuk Admin ${ICONS.chevronRight}
             </button>
-            <button onclick="Router.navigate('/dashboard')"
-              class="mt-2 w-full py-2 text-gray-400 hover:text-gray-200 text-sm transition-all">
-              ← Kembali ke Dashboard
+            <button onclick="Router.navigate('/dashboard')" class="btn btn-secondary btn-lg w-full mt-2">
+              ${ICONS.chevronLeft} Kembali ke Dashboard
             </button>
           </div>
         </div>
@@ -1437,8 +1535,9 @@ const GateController = {
     if (!list) return;
     list.innerHTML = peserta.map(nama =>
       `<button onclick="GateController.selectUser('${Utils.escHtml(nama)}')"
-        class="w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 hover:border-indigo-400 text-white transition-all font-medium">
-        👤 ${Utils.escHtml(nama)}
+        class="w-full text-left px-4 py-3 rounded-xl bg-elevated hover:bg-surface border border-border hover:border-accent text-primary transition-all font-medium flex items-center gap-3">
+        ${ICONS.users}
+        ${Utils.escHtml(nama)}
        </button>`
     ).join('');
   },
@@ -1553,6 +1652,11 @@ const ExamController = {
     else if (e.key === 'ArrowLeft')  ExamEngine.navigate(-1);
     else if (e.key === 'r' || e.key === 'R') ExamController.toggleDoubt();
     else if (e.key === 'b' || e.key === 'B') ExamController.toggleBookmark();
+  },
+
+  toggleSidebar() {
+    const sidebar = document.getElementById('exam-sidebar');
+    if (sidebar) sidebar.classList.toggle('open');
   }
 };
 
@@ -1615,7 +1719,7 @@ const ResultController = {
         <div class="flex items-start justify-between gap-2 mb-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">${num+1}. ${Utils.escHtml(q.blok)} · ${Utils.escHtml(q.sub_materi)}</span>
-            ${isDoubt ? '<span class="text-xs bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 px-2 py-0.5 rounded">⚠️ Ragu</span>' : ''}
+            ${isDoubt ? `<span class="text-xs bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 px-2 py-0.5 rounded">${ICONS.alertTriangle} Ragu</span>` : ''}
             ${isBk ? '<span class="text-xs bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded">★ Bookmark</span>' : ''}
           </div>
           <span class="text-xs font-bold ${isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'} shrink-0">${label}</span>
@@ -1632,7 +1736,7 @@ const ResultController = {
         </div>
         ${q.blok!=='TKP'?`<p class="text-xs text-green-700 dark:text-green-300 font-semibold mb-2">Kunci: ${q.kunci}</p>` : ''}
         <div class="bg-white/70 dark:bg-gray-800/70 rounded-lg p-3 text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
-          <strong>💡 Pembahasan:</strong> ${Utils.nl2br(q.pembahasan || '-')}
+          <strong>${ICONS.lightbulb} Pembahasan:</strong> ${Utils.nl2br(q.pembahasan || '-')}
         </div>
       </div>`;
     }).join('');

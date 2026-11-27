@@ -454,7 +454,7 @@ const MOCK_QUESTIONS = [
   },
   {
     id: 'q060', blok: 'TIU', nomor_blok: 30, sub_materi: 'Figural',
-    teks: 'Perhatikan gambar rangkaian berikut. Gambar apa yang menggantikan tanda tanya?',
+    teks: 'Perhatikan pola rangkaian panah berikut: [↑ → ↓ ←] lalu [→ ↓ ← ?]. Pola perubahan tiap langkahnya adalah …',
     gambar_soal: 'https://via.placeholder.com/400x200/7C3AED/FFFFFF?text=Figural+Rotasi+90%C2%B0',
     opsi: { A: 'Rotasi 90° CW', B: 'Rotasi 180°', C: 'Refleksi horizontal', D: 'Refleksi vertikal', E: 'Rotasi 90° CCW' },
     kunci: 'A',
@@ -507,8 +507,8 @@ const MOCK_QUESTIONS = [
       D: 'Menyuruh warga untuk langsung menemui rekan kerja tersebut',
       E: 'Menerima pengaduan tetapi tidak menindaklanjutinya'
     },
-    kunci_tkp: '45213',
-    pembahasan: 'A=4: Tindakan terbaik — empati, dokumentasi, dan tindak lanjut. B=5: Jawaban terbaik adalah yang menggabungkan empati dengan tindakan nyata. Sebenarnya A(4) mencerminkan profesionalisme. Periksa kembali bobot soal ini sesuai kisi BKN.'
+    kunci_tkp: '52143',
+    pembahasan: 'Meminta maaf, mencatat pengaduan, dan meneruskannya ke atasan serta rekan bersangkutan mencerminkan empati, dokumentasi, dan tindak lanjut nyata dalam pelayanan publik.'
   },
   {
     id: 'q067', blok: 'TKP', nomor_blok: 2, sub_materi: 'Jejaring Kerja',
@@ -520,8 +520,8 @@ const MOCK_QUESTIONS = [
       D: 'Menunggu divisi lain yang menghubungi Anda lebih dulu',
       E: 'Menyerahkan seluruh tanggung jawab ke divisi lain'
     },
-    kunci_tkp: '12534',
-    pembahasan: 'C=5: Proaktif berkoordinasi adalah sikap terbaik dalam jejaring kerja. D=4: Menunggu masih pasif tapi ada itikad baik. A=1: Menolak tanpa alasan valid adalah sikap terburuk.'
+    kunci_tkp: '13542',
+    pembahasan: 'Proaktif berkoordinasi adalah sikap terbaik dalam jejaring kerja. Menunggu masih pasif tapi ada itikad baik. Menolak tanpa alasan valid adalah sikap terburuk.'
   },
   {
     id: 'q068', blok: 'TKP', nomor_blok: 3, sub_materi: 'Sosial Budaya',
@@ -533,8 +533,8 @@ const MOCK_QUESTIONS = [
       D: 'Diam saja dan membiarkan situasi berlalu',
       E: 'Melaporkan ke atasan tanpa terlebih dahulu mengomunikasikannya'
     },
-    kunci_tkp: '12534',
-    pembahasan: 'C=5: Dialog terbuka adalah cara terbaik menyelesaikan miskomunikasi lintas budaya. Mencerminkan nilai Bhinneka Tunggal Ika dalam praktik kerja.'
+    kunci_tkp: '21543',
+    pembahasan: 'Dialog terbuka adalah cara terbaik menyelesaikan miskomunikasi lintas budaya. Mencerminkan nilai Bhinneka Tunggal Ika dalam praktik kerja.'
   },
   {
     id: 'q069', blok: 'TKP', nomor_blok: 4, sub_materi: 'TIK',
@@ -546,8 +546,8 @@ const MOCK_QUESTIONS = [
       D: 'Hanya mempelajari fitur yang dibutuhkan sehari-hari saja',
       E: 'Meminta pengecualian agar tetap menggunakan sistem lama'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Mempelajari dan menguasai secara proaktif mencerminkan semangat inovasi dan komitmen terhadap pelayanan prima.'
+    kunci_tkp: '15342',
+    pembahasan: 'Mempelajari dan menguasai secara proaktif mencerminkan semangat inovasi dan komitmen terhadap pelayanan prima.'
   },
   {
     id: 'q070', blok: 'TKP', nomor_blok: 5, sub_materi: 'Profesionalisme',
@@ -559,8 +559,8 @@ const MOCK_QUESTIONS = [
       D: 'Mengeluh kepada rekan kerja tanpa solusi',
       E: 'Mengajukan permohonan pindah ke unit lain yang prosedurnya lebih baik'
     },
-    kunci_tkp: '25143',
-    pembahasan: 'B=5: Menyampaikan ide perbaikan melalui jalur resmi adalah sikap profesional yang konstruktif. A=2: Mengubah tanpa koordinasi bisa merugikan.'
+    kunci_tkp: '45312',
+    pembahasan: 'Menyampaikan ide perbaikan melalui jalur resmi adalah sikap profesional yang konstruktif. Mengubah tanpa koordinasi bisa merugikan.'
   },
   {
     id: 'q071', blok: 'TKP', nomor_blok: 6, sub_materi: 'Integritas',
@@ -572,8 +572,8 @@ const MOCK_QUESTIONS = [
       D: 'Menolak tapi merasa kesal karena warga tidak tahu terima kasih',
       E: 'Ragu-ragu menerimanya tergantung besarnya jumlah'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Menolak dengan sopan dan memberikan penjelasan adalah perwujudan integritas ASN tertinggi. A=1: Menerima gratifikasi adalah pelanggaran hukum.'
+    kunci_tkp: '15243',
+    pembahasan: 'Menolak dengan sopan dan memberikan penjelasan adalah perwujudan integritas ASN tertinggi. Menerima gratifikasi adalah pelanggaran hukum.'
   },
   {
     id: 'q072', blok: 'TKP', nomor_blok: 7, sub_materi: 'Manajemen Diri',
@@ -585,8 +585,8 @@ const MOCK_QUESTIONS = [
       D: 'Menyerahkan sebagian tugas tanpa koordinasi',
       E: 'Menyelesaikan yang mudah dulu, mengabaikan yang sulit'
     },
-    kunci_tkp: '14523',
-    pembahasan: 'B=5: Skala prioritas dan kolaborasi adalah manajemen diri yang matang. C=4: Lembur terukur bisa menjadi pilihan tapi kurang ideal jika tanpa istirahat.'
+    kunci_tkp: '15423',
+    pembahasan: 'Skala prioritas dan kolaborasi adalah manajemen diri yang matang. Lembur terukur bisa menjadi pilihan tapi kurang ideal jika tanpa istirahat.'
   },
   {
     id: 'q073', blok: 'TKP', nomor_blok: 8, sub_materi: 'Pelayanan Publik',
@@ -598,8 +598,8 @@ const MOCK_QUESTIONS = [
       D: 'Mengarahkan warga ke petugas lain tanpa memastikan warga itu terbantu',
       E: 'Mengabaikan karena sedang istirahat'
     },
-    kunci_tkp: '34125',
-    pembahasan: 'B=5: Langsung membantu mencerminkan dedikasi pelayanan prima. C=4: Meminta rekan bertugas adalah alternatif wajar. A/E=1: Mengabaikan warga lansia tidak mencerminkan nilai ASN.'
+    kunci_tkp: '25431',
+    pembahasan: 'Langsung membantu mencerminkan dedikasi pelayanan prima. Meminta rekan bertugas adalah alternatif wajar. Mengabaikan warga lansia tidak mencerminkan nilai ASN.'
   },
   {
     id: 'q074', blok: 'TKP', nomor_blok: 9, sub_materi: 'Jejaring Kerja',
@@ -611,8 +611,8 @@ const MOCK_QUESTIONS = [
       D: 'Mengadukan perilakunya ke atasan tanpa bicara dengannya lebih dulu',
       E: 'Membalas keburukan dengan menjelek-jelekkan rekan tersebut ke orang lain'
     },
-    kunci_tkp: '21435',
-    pembahasan: 'B=5: Konfrontasi konstruktif secara pribadi adalah respons paling profesional dan dewasa untuk menjaga hubungan kerja yang sehat.'
+    kunci_tkp: '25341',
+    pembahasan: 'Konfrontasi konstruktif secara pribadi adalah respons paling profesional dan dewasa untuk menjaga hubungan kerja yang sehat.'
   },
   {
     id: 'q075', blok: 'TKP', nomor_blok: 10, sub_materi: 'Profesionalisme',
@@ -624,8 +624,8 @@ const MOCK_QUESTIONS = [
       D: 'Meminta rekan yang lebih berpengalaman mengerjakan semuanya',
       E: 'Menunda-nunda sambil berharap ada perubahan penugasan'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Menerima tantangan dan proaktif belajar mencerminkan growth mindset dan profesionalisme ASN.'
+    kunci_tkp: '15432',
+    pembahasan: 'Menerima tantangan dan proaktif belajar mencerminkan growth mindset dan profesionalisme ASN.'
   },
   {
     id: 'q076', blok: 'TKP', nomor_blok: 11, sub_materi: 'Integritas',
@@ -637,8 +637,8 @@ const MOCK_QUESTIONS = [
       D: 'Langsung melaporkan ke atasan tanpa bicara ke rekan tersebut',
       E: 'Menjadikannya bahan pemerasan'
     },
-    kunci_tkp: '12534',
-    pembahasan: 'C=5: Mengingatkan dan mendorong kejujuran adalah perwujudan integritas tanpa mengorbankan hubungan kerja. D=4: Pelaporan langsung juga valid tapi kurang bijak jika tanpa dialog lebih dulu.'
+    kunci_tkp: '23541',
+    pembahasan: 'Mengingatkan dan mendorong kejujuran adalah perwujudan integritas tanpa mengorbankan hubungan kerja. Pelaporan langsung juga valid tapi kurang bijak jika tanpa dialog lebih dulu.'
   },
   {
     id: 'q077', blok: 'TKP', nomor_blok: 12, sub_materi: 'Sosial Budaya',
@@ -650,8 +650,8 @@ const MOCK_QUESTIONS = [
       D: 'Menerima hanya jika mendapat insentif tambahan',
       E: 'Menunggu diminta dua kali baru menerima'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Menerima dengan antusias mencerminkan nasionalisme dan semangat kebersamaan dalam instansi.'
+    kunci_tkp: '15423',
+    pembahasan: 'Menerima dengan antusias mencerminkan nasionalisme dan semangat kebersamaan dalam instansi.'
   },
   {
     id: 'q078', blok: 'TKP', nomor_blok: 13, sub_materi: 'Manajemen Diri',
@@ -663,8 +663,8 @@ const MOCK_QUESTIONS = [
       D: 'Mencari-cari alasan untuk membela diri',
       E: 'Menyalahkan faktor eksternal atas kesalahan tersebut'
     },
-    kunci_tkp: '12345',
-    pembahasan: 'B=5: Menerima kritik secara dewasa dan menjadikannya motivasi perbaikan adalah tanda kematangan emosi tinggi.'
+    kunci_tkp: '15432',
+    pembahasan: 'Menerima kritik secara dewasa dan menjadikannya motivasi perbaikan adalah tanda kematangan emosi tinggi.'
   },
   {
     id: 'q079', blok: 'TKP', nomor_blok: 14, sub_materi: 'TIK',
@@ -676,8 +676,8 @@ const MOCK_QUESTIONS = [
       D: 'Menyalahkan sistem IT yang tidak aman',
       E: 'Hanya meminta maaf tanpa tindakan lanjut'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Pelaporan segera dan langkah mitigasi adalah respons paling bertanggung jawab dalam insiden keamanan data.'
+    kunci_tkp: '15324',
+    pembahasan: 'Pelaporan segera dan langkah mitigasi adalah respons paling bertanggung jawab dalam insiden keamanan data.'
   },
   {
     id: 'q080', blok: 'TKP', nomor_blok: 15, sub_materi: 'Pelayanan Publik',
@@ -689,219 +689,219 @@ const MOCK_QUESTIONS = [
       D: 'Memanggil petugas keamanan segera',
       E: 'Mempersilakan warga pergi jika tidak sabar'
     },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Empati, ketenangan, dan solusi konkret adalah pilar pelayanan publik berkualitas, terutama saat menghadapi situasi emosional.'
+    kunci_tkp: '15432',
+    pembahasan: 'Empati, ketenangan, dan solusi konkret adalah pilar pelayanan publik berkualitas, terutama saat menghadapi situasi emosional.'
   },
   /* TKP 16-45 — ringkas */
   {
     id: 'q081', blok: 'TKP', nomor_blok: 16, sub_materi: 'Profesionalisme',
     teks: 'Anda merasa tugas yang diberikan jauh di bawah kapasitas Anda. Anda akan …',
     opsi: { A: 'Menolak mengerjakan', B: 'Mengerjakan seadanya', C: 'Mengerjakan dengan standar terbaik sambil mengomunikasikan potensi kontribusi lebih', D: 'Mengerjakan sambil mengeluh ke rekan', E: 'Meminta tugas yang lebih berat tanpa mengerjakan tugas ini' },
-    kunci_tkp: '12534',
-    pembahasan: 'C=5: Profesional sejati tetap memberikan yang terbaik pada setiap tugas, sambil proaktif mencari peran yang lebih berkontribusi.'
+    kunci_tkp: '14532',
+    pembahasan: 'Profesional sejati tetap memberikan yang terbaik pada setiap tugas, sambil proaktif mencari peran yang lebih berkontribusi.'
   },
   {
     id: 'q082', blok: 'TKP', nomor_blok: 17, sub_materi: 'Integritas',
     teks: 'Anda diminta menandatangani laporan yang berisi data yang Anda ragukan kebenarannya. Anda akan …',
     opsi: { A: 'Menandatangani agar tidak mempersulit proses', B: 'Menolak menandatangani dan meminta verifikasi data terlebih dahulu', C: 'Menandatangani tapi minta pendapat teman', D: 'Pura-pura tidak tahu', E: 'Menandatangani dan menyiapkan alibi jika terjadi masalah' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Integritas profesional mengharuskan Anda memastikan kebenaran dokumen sebelum menandatanganinya.'
+    kunci_tkp: '25341',
+    pembahasan: 'Integritas profesional mengharuskan Anda memastikan kebenaran dokumen sebelum menandatanganinya.'
   },
   {
     id: 'q083', blok: 'TKP', nomor_blok: 18, sub_materi: 'Jejaring Kerja',
     teks: 'Tim Anda terpecah dalam pengambilan keputusan. Sebagai anggota tim, Anda …',
     opsi: { A: 'Bersikeras pada pendapat sendiri', B: 'Memfasilitasi diskusi untuk mencari titik temu', C: 'Memilih diam agar tidak memperkeruh suasana', D: 'Mendukung suara mayoritas tanpa mempertimbangkan substansi', E: 'Keluar dari diskusi' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Memfasilitasi konsensus menunjukkan kepemimpinan kolaboratif yang tinggi.'
+    kunci_tkp: '25341',
+    pembahasan: 'Memfasilitasi konsensus menunjukkan kepemimpinan kolaboratif yang tinggi.'
   },
   {
     id: 'q084', blok: 'TKP', nomor_blok: 19, sub_materi: 'Manajemen Diri',
     teks: 'Saat sedang sangat sibuk, seorang rekan meminta bantuan untuk tugasnya. Anda akan …',
     opsi: { A: 'Menolak mentah-mentah', B: 'Menjelaskan kondisi Anda dan menawarkan bantuan setelah tugas utama selesai atau memberikan arahan singkat', C: 'Membantu sepenuhnya meski tugas sendiri terbengkalai', D: 'Mengabaikannya', E: 'Menyuruhnya meminta ke orang lain' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Jujur tentang kondisi sambil tetap menawarkan solusi adalah manajemen diri dan empati yang seimbang.'
+    kunci_tkp: '25413',
+    pembahasan: 'Jujur tentang kondisi sambil tetap menawarkan solusi adalah manajemen diri dan empati yang seimbang.'
   },
   {
     id: 'q085', blok: 'TKP', nomor_blok: 20, sub_materi: 'Sosial Budaya',
     teks: 'Rekan kerja Anda merayakan hari raya keagamaan yang berbeda dari Anda. Sikap Anda adalah …',
     opsi: { A: 'Mengabaikannya karena berbeda keyakinan', B: 'Mengucapkan selamat dengan tulus sebagai bentuk toleransi', C: 'Ikut merayakan berlebihan untuk menunjukkan solidaritas', D: 'Mempermasalahkan perayaan tersebut', E: 'Tidak peduli sama sekali' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Toleransi yang tulus adalah nilai dasar keberagaman di lingkungan kerja ASN.'
+    kunci_tkp: '25413',
+    pembahasan: 'Toleransi yang tulus adalah nilai dasar keberagaman di lingkungan kerja ASN.'
   },
   {
     id: 'q086', blok: 'TKP', nomor_blok: 21, sub_materi: 'Pelayanan Publik',
     teks: 'Anda mendapati bahwa formulir layanan yang ada sangat membingungkan bagi masyarakat awam. Anda akan …',
     opsi: { A: 'Membiarkannya karena itu bukan wewenang Anda', B: 'Menyampaikan usulan penyederhanaan formulir kepada atasan', C: 'Mengubah formulir sendiri tanpa koordinasi', D: 'Hanya membantu warga yang bertanya saja', E: 'Mengeluh kepada rekan tanpa solusi' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Inisiatif perbaikan melalui jalur yang tepat adalah cermin orientasi pelayanan publik yang tinggi.'
+    kunci_tkp: '25341',
+    pembahasan: 'Inisiatif perbaikan melalui jalur yang tepat adalah cermin orientasi pelayanan publik yang tinggi.'
   },
   {
     id: 'q087', blok: 'TKP', nomor_blok: 22, sub_materi: 'TIK',
     teks: 'Anda menerima email mencurigakan yang meminta Anda mengklik tautan dan memasukkan kredensial login. Anda akan …',
     opsi: { A: 'Mengklik tautan dan mengisi data', B: 'Mengabaikan email dan melaporkannya ke tim IT', C: 'Meneruskan email ke rekan untuk dimintai pendapat', D: 'Membalas email untuk mengonfirmasi', E: 'Menyimpan email untuk referensi' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Email phishing harus segera diabaikan dan dilaporkan ke tim keamanan IT. Jangan pernah mengklik tautan mencurigakan.'
+    kunci_tkp: '15324',
+    pembahasan: 'Email phishing harus segera diabaikan dan dilaporkan ke tim keamanan IT. Jangan pernah mengklik tautan mencurigakan.'
   },
   {
     id: 'q088', blok: 'TKP', nomor_blok: 23, sub_materi: 'Profesionalisme',
     teks: 'Anda menghadiri rapat yang menurut Anda tidak produktif dan membuang waktu. Anda akan …',
     opsi: { A: 'Keluar dari rapat', B: 'Mengusulkan agenda yang lebih terstruktur dan terfokus', C: 'Diam dan main ponsel', D: 'Mengeluh setelah rapat selesai', E: 'Tidak hadir rapat berikutnya' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Memberikan kontribusi konstruktif untuk meningkatkan efektivitas rapat adalah sikap profesional.'
+    kunci_tkp: '15342',
+    pembahasan: 'Memberikan kontribusi konstruktif untuk meningkatkan efektivitas rapat adalah sikap profesional.'
   },
   {
     id: 'q089', blok: 'TKP', nomor_blok: 24, sub_materi: 'Integritas',
     teks: 'Anda mendapat kesempatan menggunakan fasilitas kantor untuk keperluan pribadi di luar jam kerja. Anda akan …',
     opsi: { A: 'Menggunakannya selama tidak ada yang tahu', B: 'Tidak menggunakannya karena itu bukan untuk keperluan pribadi', C: 'Menggunakannya lalu melaporkannya', D: 'Menanyakan izin ke atasan jika ingin menggunakannya untuk urusan mendesak', E: 'Menggunakannya dan mengganti biayanya sendiri' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Tidak menggunakan fasilitas negara untuk kepentingan pribadi adalah standar integritas ASN yang mutlak. D=4: Meminta izin jika benar-benar mendesak adalah alternatif yang lebih baik.'
+    kunci_tkp: '15243',
+    pembahasan: 'Tidak menggunakan fasilitas negara untuk kepentingan pribadi adalah standar integritas ASN yang mutlak. Meminta izin jika benar-benar mendesak adalah alternatif yang lebih baik.'
   },
   {
     id: 'q090', blok: 'TKP', nomor_blok: 25, sub_materi: 'Manajemen Diri',
     teks: 'Anda gagal mencapai target kinerja triwulan ini. Apa yang Anda lakukan?',
     opsi: { A: 'Menyalahkan kondisi eksternal', B: 'Melakukan evaluasi diri, mengidentifikasi penyebab, dan menyusun rencana perbaikan', C: 'Menerima saja tanpa tindakan', D: 'Memanipulasi data agar terlihat mencapai target', E: 'Menyalahkan rekan tim' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Evaluasi diri dan rencana perbaikan adalah siklus pertumbuhan profesional yang sehat dan bertanggung jawab.'
+    kunci_tkp: '35412',
+    pembahasan: 'Evaluasi diri dan rencana perbaikan adalah siklus pertumbuhan profesional yang sehat dan bertanggung jawab.'
   },
   {
     id: 'q091', blok: 'TKP', nomor_blok: 26, sub_materi: 'Jejaring Kerja',
     teks: 'Anda diminta menjadi mentor bagi pegawai baru. Anda akan …',
     opsi: { A: 'Menolak karena memakan waktu', B: 'Menerimanya dan membimbing dengan sabar dan penuh tanggung jawab', C: 'Menerima tapi membiarkan pegawai baru belajar sendiri', D: 'Memberi tugas berat segera untuk "menguji" kemampuannya', E: 'Menyerahkan mentoring ke orang lain' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Mentoring yang tulus mencerminkan jiwa kepemimpinan dan orientasi pengembangan SDM yang tinggi.'
+    kunci_tkp: '15432',
+    pembahasan: 'Mentoring yang tulus mencerminkan jiwa kepemimpinan dan orientasi pengembangan SDM yang tinggi.'
   },
   {
     id: 'q092', blok: 'TKP', nomor_blok: 27, sub_materi: 'Sosial Budaya',
     teks: 'Ada usulan dari rekan untuk mengumpulkan sumbangan di lingkungan kerja untuk membantu rekan yang musibah. Anda …',
     opsi: { A: 'Menolak karena itu bukan kewajiban', B: 'Berpartisipasi dengan ikhlas sesuai kemampuan', C: 'Memberikan jumlah besar untuk terlihat baik', D: 'Hanya menyumbang jika dipaksa', E: 'Pura-pura tidak tahu' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Berpartisipasi dengan ikhlas sesuai kemampuan mencerminkan solidaritas sosial yang tulus tanpa pamrih.'
+    kunci_tkp: '15432',
+    pembahasan: 'Berpartisipasi dengan ikhlas sesuai kemampuan mencerminkan solidaritas sosial yang tulus tanpa pamrih.'
   },
   {
     id: 'q093', blok: 'TKP', nomor_blok: 28, sub_materi: 'Pelayanan Publik',
     teks: 'Kebijakan baru mengharuskan proses yang sebelumnya 5 hari menjadi 1 hari. Tantangan utama yang Anda antisipasi adalah …',
     opsi: { A: 'Tidak ada tantangan', B: 'Penyesuaian proses kerja dan pelatihan agar kualitas tetap terjaga', C: 'Banyaknya pengaduan dari masyarakat', D: 'Beban kerja yang bertambah bagi pegawai', E: 'Potensi kesalahan yang meningkat' },
     kunci_tkp: '15234',
-    pembahasan: 'B=5: Fokus pada penyesuaian sistem dan kompetensi untuk menjaga kualitas sambil meningkatkan kecepatan adalah pendekatan terbaik.'
+    pembahasan: 'Fokus pada penyesuaian sistem dan kompetensi untuk menjaga kualitas sambil meningkatkan kecepatan adalah pendekatan terbaik.'
   },
   {
     id: 'q094', blok: 'TKP', nomor_blok: 29, sub_materi: 'Profesionalisme',
     teks: 'Pimpinan Anda meminta laporan dengan data yang belum Anda miliki karena proses pengumpulan data belum selesai. Anda akan …',
     opsi: { A: 'Mengisi data dengan estimasi tanpa memberitahu', B: 'Melaporkan kondisi sebenarnya, memberikan data yang sudah ada, dan estimasi waktu data lengkap', C: 'Menolak membuat laporan', D: 'Meminta rekan membuat laporan itu', E: 'Menyerahkan laporan kosong' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Transparansi dan solusi alternatif (data parsial + estimasi penyelesaian) adalah bentuk profesionalisme dan integritas yang tinggi.'
+    kunci_tkp: '15243',
+    pembahasan: 'Transparansi dan solusi alternatif (data parsial + estimasi penyelesaian) adalah bentuk profesionalisme dan integritas yang tinggi.'
   },
   {
     id: 'q095', blok: 'TKP', nomor_blok: 30, sub_materi: 'Integritas',
     teks: 'Anda mengetahui teman dekat Anda melakukan kecurangan dalam proses seleksi pengadaan barang. Anda akan …',
     opsi: { A: 'Menutupinya karena ia teman dekat', B: 'Mengingatkannya secara pribadi dan mendorongnya berhenti serta mengaku', C: 'Langsung melaporkan tanpa bicara dengannya', D: 'Pura-pura tidak tahu', E: 'Ikut terlibat agar mendapat bagian' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Menegur secara pribadi terlebih dahulu adalah pendekatan bijak yang menggabungkan integritas dengan persahabatan yang bertanggung jawab.'
+    kunci_tkp: '25431',
+    pembahasan: 'Menegur secara pribadi terlebih dahulu adalah pendekatan bijak yang menggabungkan integritas dengan persahabatan yang bertanggung jawab.'
   },
   {
     id: 'q096', blok: 'TKP', nomor_blok: 31, sub_materi: 'Manajemen Diri',
     teks: 'Anda merasa bosan dan tidak termotivasi dengan pekerjaan rutin Anda. Apa yang Anda lakukan?',
     opsi: { A: 'Datang terlambat dan pulang lebih awal', B: 'Mencari tantangan baru dalam pekerjaan dan mengembangkan keahlian melalui pelatihan', C: 'Mengeluh ke rekan kerja', D: 'Melamar pekerjaan di tempat lain diam-diam saat jam kerja', E: 'Membiarkan produktivitas menurun' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Proaktif mencari pertumbuhan dan pengembangan diri adalah cara terbaik mengatasi kebosanan dalam karier ASN.'
+    kunci_tkp: '25413',
+    pembahasan: 'Proaktif mencari pertumbuhan dan pengembangan diri adalah cara terbaik mengatasi kebosanan dalam karier ASN.'
   },
   {
     id: 'q097', blok: 'TKP', nomor_blok: 32, sub_materi: 'TIK',
     teks: 'Instansi Anda mewajibkan penggunaan aplikasi absensi digital. Namun aplikasinya sering error. Anda akan …',
     opsi: { A: 'Menolak menggunakannya dan meminta kembali ke absensi manual', B: 'Tetap menggunakannya, mendokumentasikan error, dan melaporkannya ke tim IT untuk perbaikan', C: 'Memanfaatkan error untuk memanipulasi kehadiran', D: 'Tidak absen jika aplikasinya error', E: 'Menyuruh rekan absen untuk Anda' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Tetap patuh pada aturan sambil aktif berkontribusi pada perbaikan sistem adalah sikap ASN yang bertanggung jawab.'
+    kunci_tkp: '45132',
+    pembahasan: 'Tetap patuh pada aturan sambil aktif berkontribusi pada perbaikan sistem adalah sikap ASN yang bertanggung jawab.'
   },
   {
     id: 'q098', blok: 'TKP', nomor_blok: 33, sub_materi: 'Jejaring Kerja',
     teks: 'Anda diminta hadir dalam forum diskusi kebijakan bersama instansi lain. Kontribusi Anda dalam forum tersebut adalah …',
     opsi: { A: 'Hadir tapi diam sepanjang forum', B: 'Aktif menyampaikan data dan perspektif dari instansi Anda dengan konstruktif', C: 'Hadir hanya untuk presensi', D: 'Hanya berbicara jika ditanya langsung', E: 'Meninggalkan forum sebelum selesai' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Partisipasi aktif dan konstruktif dalam forum lintas instansi mencerminkan kapasitas jejaring kerja dan representasi instansi yang baik.'
+    kunci_tkp: '35241',
+    pembahasan: 'Partisipasi aktif dan konstruktif dalam forum lintas instansi mencerminkan kapasitas jejaring kerja dan representasi instansi yang baik.'
   },
   {
     id: 'q099', blok: 'TKP', nomor_blok: 34, sub_materi: 'Sosial Budaya',
     teks: 'Di lingkungan kerja ada rekan yang kesulitan beradaptasi dengan budaya kerja baru akibat perpindahan dari daerah terpencil. Anda akan …',
     opsi: { A: 'Mengejek ketidakmampuannya beradaptasi', B: 'Membantu mengenalkan budaya kerja dan memberikan dukungan moral', C: 'Membiarkannya beradaptasi sendiri', D: 'Melaporkan kesulitannya ke atasan tanpa bicara dengannya', E: 'Menjauhinya agar tidak terkena dampak kesulitannya' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Empati dan dukungan aktif kepada rekan yang kesulitan beradaptasi mencerminkan nilai kemanusiaan dan solidaritas yang tinggi.'
+    kunci_tkp: '15432',
+    pembahasan: 'Empati dan dukungan aktif kepada rekan yang kesulitan beradaptasi mencerminkan nilai kemanusiaan dan solidaritas yang tinggi.'
   },
   {
     id: 'q100', blok: 'TKP', nomor_blok: 35, sub_materi: 'Pelayanan Publik',
     teks: 'Anda mendapatkan ide terobosan untuk meningkatkan kualitas layanan publik di unit Anda. Langkah pertama yang Anda ambil adalah …',
     opsi: { A: 'Langsung mengimplementasikan tanpa izin', B: 'Menyusun proposal, mengonsultasikannya dengan atasan, dan mencari dukungan rekan', C: 'Menyimpan ide untuk diri sendiri', D: 'Menceritakan ide ke orang luar kantor dulu', E: 'Menunggu waktu yang tepat tanpa berbuat apa-apa' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Menyusun proposal dan membangun konsensus adalah proses inovasi yang terstruktur dan bertanggung jawab.'
+    kunci_tkp: '45213',
+    pembahasan: 'Menyusun proposal dan membangun konsensus adalah proses inovasi yang terstruktur dan bertanggung jawab.'
   },
   {
     id: 'q101', blok: 'TKP', nomor_blok: 36, sub_materi: 'Profesionalisme',
     teks: 'Pekerjaan Anda memerlukan ketelitian tinggi. Suatu hari Anda kelelahan dan khawatir membuat kesalahan. Anda akan …',
     opsi: { A: 'Tetap bekerja meski risiko salah tinggi', B: 'Beristirahat sebentar, lalu mengerjakan dengan penuh konsentrasi dan memeriksa ulang hasilnya', C: 'Meminta rekan menyelesaikannya', D: 'Menyerahkan pekerjaan belum selesai', E: 'Mengabaikan standar ketelitian untuk mengejar waktu' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Mengelola kelelahan dengan istirahat singkat lalu melanjutkan dengan penuh perhatian adalah profesionalisme yang sadar diri.'
+    kunci_tkp: '35421',
+    pembahasan: 'Mengelola kelelahan dengan istirahat singkat lalu melanjutkan dengan penuh perhatian adalah profesionalisme yang sadar diri.'
   },
   {
     id: 'q102', blok: 'TKP', nomor_blok: 37, sub_materi: 'Integritas',
     teks: 'Anda menemukan uang tunai dalam jumlah besar di laci meja kerja yang baru Anda tempati. Anda akan …',
     opsi: { A: 'Mengambilnya karena tidak ada yang tahu', B: 'Melaporkannya kepada atasan atau ke bagian umum untuk dicari pemiliknya', C: 'Menyimpannya sambil menunggu ada yang mencari', D: 'Menyumbangkannya ke kotak amal kantor', E: 'Membagi-bagikannya ke rekan kerja' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Melaporkan temuan barang berharga adalah kewajiban moral dan hukum seorang ASN berintegritas.'
+    kunci_tkp: '15432',
+    pembahasan: 'Melaporkan temuan barang berharga adalah kewajiban moral dan hukum seorang ASN berintegritas.'
   },
   {
     id: 'q103', blok: 'TKP', nomor_blok: 38, sub_materi: 'Manajemen Diri',
     teks: 'Anda mendapat tugas yang menurut Anda tidak sesuai dengan job description resmi Anda. Anda akan …',
     opsi: { A: 'Menolak mentah-mentah', B: 'Mengerjakannya sambil mengklarifikasi ruang lingkup tugas dengan atasan', C: 'Mengerjakan dengan setengah hati', D: 'Mengeluh ke sesama rekan', E: 'Meminta surat tugas resmi sebelum mau mengerjakan apapun' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Fleksibilitas dalam pelaksanaan tugas yang diimbangi dengan klarifikasi formal adalah sikap profesional yang dewasa.'
+    kunci_tkp: '15324',
+    pembahasan: 'Fleksibilitas dalam pelaksanaan tugas yang diimbangi dengan klarifikasi formal adalah sikap profesional yang dewasa.'
   },
   {
     id: 'q104', blok: 'TKP', nomor_blok: 39, sub_materi: 'TIK',
     teks: 'Anda diminta membuat presentasi untuk pimpinan dalam waktu singkat menggunakan aplikasi yang belum Anda kuasai. Anda akan …',
     opsi: { A: 'Menolak dan meminta orang lain', B: 'Mempelajari aplikasinya secara cepat sambil mengerjakan presentasi, dan meminta bantuan jika perlu', C: 'Membuat presentasi sederhana menggunakan aplikasi yang sudah dikuasai', D: 'Menunda hingga ada waktu belajar', E: 'Menyerahkan tugas tanpa membuat presentasi' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Adaptabilitas terhadap teknologi baru sambil tetap proaktif menyelesaikan tugas adalah cermin kompetensi digital yang tinggi.'
+    kunci_tkp: '25431',
+    pembahasan: 'Adaptabilitas terhadap teknologi baru sambil tetap proaktif menyelesaikan tugas adalah cermin kompetensi digital yang tinggi.'
   },
   {
     id: 'q105', blok: 'TKP', nomor_blok: 40, sub_materi: 'Jejaring Kerja',
     teks: 'Anda terlibat dalam proyek penting tapi rekan satu tim tidak berkontribusi maksimal. Anda akan …',
     opsi: { A: 'Mengambil alih semua tugasnya', B: 'Berbicara secara personal dengan rekan tersebut untuk memahami kendala dan mencari solusi bersama', C: 'Langsung melaporkan ke atasan', D: 'Membiarkan saja dan mengerjakan bagian Anda saja', E: 'Mengurangi kontribusi Anda agar "setara"' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Komunikasi personal untuk memahami masalah adalah langkah pertama yang paling efektif dalam manajemen tim.'
+    kunci_tkp: '35421',
+    pembahasan: 'Komunikasi personal untuk memahami masalah adalah langkah pertama yang paling efektif dalam manajemen tim.'
   },
   {
     id: 'q106', blok: 'TKP', nomor_blok: 41, sub_materi: 'Sosial Budaya',
     teks: 'Sebagai ASN, Anda diminta berpendapat tentang isu politik yang sedang hangat oleh teman-teman di media sosial. Anda akan …',
     opsi: { A: 'Menyampaikan dukungan terbuka ke partai tertentu', B: 'Memberikan pendapat netral atau menjaga netralitas sebagai ASN sesuai aturan', C: 'Menyebarkan konten provokatif untuk memancing diskusi', D: 'Menyerang tokoh politik yang tidak disukai', E: 'Menjadi relawan kampanye diam-diam' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: ASN wajib menjaga netralitas politik sesuai UU ASN. Memberikan pendapat netral adalah wujud kepatuhan hukum sekaligus profesionalisme.'
+    kunci_tkp: '45213',
+    pembahasan: 'ASN wajib menjaga netralitas politik sesuai UU ASN. Memberikan pendapat netral adalah wujud kepatuhan hukum sekaligus profesionalisme.'
   },
   {
     id: 'q107', blok: 'TKP', nomor_blok: 42, sub_materi: 'Pelayanan Publik',
     teks: 'Layanan yang Anda kelola mendapatkan banyak keluhan di media sosial. Respons instansi Anda adalah …',
     opsi: { A: 'Mengabaikan keluhan media sosial', B: 'Memblokir akun yang mengeluh', C: 'Merespons dengan cepat, profesional, dan transparan serta melakukan perbaikan nyata', D: 'Membuat akun palsu untuk memberi komentar positif', E: 'Menyalahkan publik yang tidak memahami prosedur' },
-    kunci_tkp: '15234',
-    pembahasan: 'C=5: Respons cepat, transparan, dan diiringi perbaikan nyata adalah standar crisis communication pelayanan publik modern.'
+    kunci_tkp: '42513',
+    pembahasan: 'Respons cepat, transparan, dan diiringi perbaikan nyata adalah standar crisis communication pelayanan publik modern.'
   },
   {
     id: 'q108', blok: 'TKP', nomor_blok: 43, sub_materi: 'Profesionalisme',
     teks: 'Anda harus memilih antara menghadiri pelatihan yang sangat relevan dengan tugas Anda atau menyelesaikan pekerjaan rutin yang sudah hampir selesai. Anda akan …',
     opsi: { A: 'Memilih pelatihan tanpa menyelesaikan pekerjaan', B: 'Menyelesaikan pekerjaan lebih dulu jika memungkinkan, lalu menghadiri sesi pelatihan yang masih tersisa', C: 'Memilih pekerjaan rutin dan melewatkan pelatihan sepenuhnya', D: 'Meninggalkan keduanya', E: 'Meminta rekan menyelesaikan pekerjaan dan Anda mengikuti pelatihan penuh' },
-    kunci_tkp: '12534',
-    pembahasan: 'B=5: Memprioritaskan tanggung jawab sambil tetap berusaha hadir di pelatihan menunjukkan keseimbangan antara kewajiban dan pengembangan diri.'
+    kunci_tkp: '25413',
+    pembahasan: 'Memprioritaskan tanggung jawab sambil tetap berusaha hadir di pelatihan menunjukkan keseimbangan antara kewajiban dan pengembangan diri.'
   },
   {
     id: 'q109', blok: 'TKP', nomor_blok: 44, sub_materi: 'Integritas',
     teks: 'Anda diminta oleh atasan untuk membuat laporan yang tidak sepenuhnya akurat agar terlihat lebih baik di mata pimpinan atas. Anda akan …',
     opsi: { A: 'Mengikuti perintah atasan tanpa keberatan', B: 'Menolak dan menjelaskan risiko hukum dan etis, serta menawarkan membuat laporan yang akurat namun tetap positif', C: 'Membuat dua versi laporan', D: 'Diam dan tidak membuat laporan apapun', E: 'Melaporkan atasan ke inspektorat segera tanpa dialog' },
     kunci_tkp: '15234',
-    pembahasan: 'B=5: Menolak perintah yang bertentangan dengan integritas sambil menawarkan solusi alternatif adalah puncak profesionalisme etis seorang ASN.'
+    pembahasan: 'Menolak perintah yang bertentangan dengan integritas sambil menawarkan solusi alternatif adalah puncak profesionalisme etis seorang ASN.'
   },
   {
     id: 'q110', blok: 'TKP', nomor_blok: 45, sub_materi: 'Manajemen Diri',
     teks: 'Setelah beberapa tahun bekerja, Anda menyadari passion Anda sebenarnya berbeda dengan bidang pekerjaan Anda saat ini sebagai ASN. Anda akan …',
     opsi: { A: 'Mengundurkan diri segera', B: 'Tetap menjalankan tugas dengan sepenuh hati sambil mengembangkan passion sebagai kegiatan di luar jam kerja yang tidak mengganggu tugas', C: 'Bekerja dengan setengah hati', D: 'Mencari celah untuk mendapat tugas yang sesuai passion saja', E: 'Menyebarkan ketidakpuasan ke rekan kerja' },
-    kunci_tkp: '15234',
-    pembahasan: 'B=5: Dedikasi penuh dalam tugas resmi sambil mengelola passion secara sehat di luar waktu kerja adalah keseimbangan ideal seorang ASN profesional.'
+    kunci_tkp: '25341',
+    pembahasan: 'Dedikasi penuh dalam tugas resmi sambil mengelola passion secara sehat di luar waktu kerja adalah keseimbangan ideal seorang ASN profesional.'
   }
 ];
 
@@ -956,13 +956,7 @@ const MOCK_GROUP_CONFIG = {
   pin_grup: '2026',
   pin_admin: 'admin2026',
   nama_grup: 'Kelompok Belajar SKD 2026',
-  peserta: [
-    'Andi Firmansyah',
-    'Budi Santoso',
-    'Citra Dewi',
-    'Dian Purnama',
-    'Eka Rahayu'
-  ]
+  peserta: []
 };
 
 /* ─────────────────────────── EXPORTS ─────────────────────────── */
