@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CAT SKD Hub — Aplikasi Try Out & Latihan SKD CPNS 2026 berbasis kelompok belajar">
+  <meta name="theme-color" content="#4F46E5">
+
+  <title>CAT SKD Hub — Try Out SKD CPNS 2026</title>
+
+  <!-- Favicon (emoji) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="font-sans antialiased bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+
+  <!-- App Root — semua layar di-render di sini oleh app.js -->
+  <div id="app" role="main" aria-live="polite">
+    <!-- Loading Splash -->
+    <div class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-blue-900 flex items-center justify-center">
+      <div class="text-center">
+        <div class="text-6xl mb-4 animate-bounce">🎯</div>
+        <h1 class="text-2xl font-bold text-white mb-2">CAT SKD Hub</h1>
+        <p class="text-indigo-300">Memuat aplikasi...</p>
+        <div class="mt-4 w-32 h-1 bg-white/20 rounded-full mx-auto overflow-hidden">
+          <div class="h-full bg-indigo-400 rounded-full animate-pulse w-2/3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal Portal (diisi oleh AppController.showImageModal) -->
+  <div id="modal-portal" aria-live="assertive"></div>
+
+  <!-- Scripts (urutan penting: mock-data → api → app) -->
+  <script src="mock-data.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
