@@ -757,6 +757,47 @@ const Screens = {
                 </a>
               </div>
             </aside>
+          
+            <!-- Full-Width: Referensi Belajar -->
+            <section class="dashboard-card learning-panel" aria-label="Referensi Belajar YouTube">
+              <div class="learning-header">
+                <div class="learning-heading">
+                  <h2 class="section-title">${ICONS.book} Referensi Belajar</h2>
+                  <p class="learning-subtitle">Channel YouTube terkurasi untuk pendalaman materi SKD</p>
+                </div>
+                <div class="learning-filters" role="tablist" aria-label="Filter kategori materi">
+                  ${['Semua', 'TWK', 'TIU', 'TKP'].map((tab, i) => `
+                    <button type="button"
+                      class="learning-filter-btn${i === 0 ? ' is-active' : ''}"
+                      data-filter="${tab}"
+                      onclick="DashController.filterLearning('${tab}', this)">${tab}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="learning-grid" id="learning-grid">
+                ${LEARNING_CHANNELS.map(ch => `
+                  <a href="${Utils.escHtml(ch.url)}" target="_blank" rel="noopener noreferrer"
+                     class="learning-card" data-tags="${ch.tags.join(',')}">
+                    <div class="learning-card-top">
+                      <div class="learning-identity">
+                        <div class="learning-avatar tone-${ch.tone}" aria-hidden="true">${Utils.escHtml(ch.initials)}</div>
+                        <div class="learning-meta">
+                          <h3 class="learning-name">${Utils.escHtml(ch.name)}</h3>
+                          <span class="learning-handle">${Utils.escHtml(ch.handle)}</span>
+                        </div>
+                      </div>
+                      <span class="learning-ext" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                      </span>
+                    </div>
+                    <p class="learning-desc">${Utils.escHtml(ch.desc)}</p>
+                    <div class="learning-tags">
+                      ${ch.tags.map(t => `<span class="learning-tag tag-${t.toLowerCase()}">${Utils.escHtml(t)}</span>`).join('')}
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            </section>
           </main>
         </div>
       `);
@@ -1600,8 +1641,67 @@ const DashController = {
     // Clear drill answer cache
     LS.keys().filter(k => k.startsWith('drill_ans_')).forEach(k => LS.del(k));
     await DrillEngine.start(blok, subMateri, jumlah);
+  },
+
+  filterLearning(tag, btnEl) {
+    document.querySelectorAll('.learning-filter-btn').forEach(b => b.classList.remove('is-active'));
+    if (btnEl) btnEl.classList.add('is-active');
+    document.querySelectorAll('#learning-grid .learning-card').forEach(card => {
+      const tags = (card.dataset.tags || '').split(',');
+      const show = tag === 'Semua' || tags.includes(tag);
+      card.classList.toggle('is-hidden', !show);
+    });
   }
 };
+
+/* ── KURASI CHANNEL YOUTUBE REFERENSI BELAJAR ── */
+const LEARNING_CHANNELS = [
+  {
+    name: 'Privat Al Faiz',
+    handle: '@privatalfaiz',
+    initials: 'AF',
+    tone: 'all',
+    url: 'https://www.youtube.com/@privatalfaiz',
+    tags: ['TWK', 'TIU', 'TKP'],
+    desc: 'Pembahasan komprehensif TWK, TIU, dan TKP dengan alur pengerjaan terstruktur.'
+  },
+  {
+    name: 'Sang Tutor',
+    handle: '@sangtutor',
+    initials: 'ST',
+    tone: 'tiu',
+    url: 'https://www.youtube.com/@sangtutor',
+    tags: ['TIU'],
+    desc: 'Trik cepat hitung, deret angka, silogisme, dan penalaran analitis TIU.'
+  },
+  {
+    name: 'Viracun',
+    handle: '@viracun',
+    initials: 'VC',
+    tone: 'tiu',
+    url: 'https://www.youtube.com/@viracun',
+    tags: ['TIU'],
+    desc: 'Strategi praktis dan pola cepat untuk menaklukkan tipe soal TIU terbaru.'
+  },
+  {
+    name: 'Dhedi R Ghazali',
+    handle: '@tanyacpns',
+    initials: 'DG',
+    tone: 'twk',
+    url: 'https://www.youtube.com/@tanyacpns',
+    tags: ['TWK'],
+    desc: 'Pendalaman penalaran pilar negara, integritas, dan wawasan kebangsaan.'
+  },
+  {
+    name: 'Fandi AP',
+    handle: '@bimbelcpns',
+    initials: 'FA',
+    tone: 'tkp',
+    url: 'https://www.youtube.com/@bimbelcpns',
+    tags: ['TKP'],
+    desc: 'Bedah pola jawaban skor tertinggi dan studi kasus pelayanan publik TKP.'
+  }
+];
 
 /* ── EXAM CONTROLLER ── */
 const ExamController = {
